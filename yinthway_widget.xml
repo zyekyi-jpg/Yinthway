@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="@android:color/white">
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="👶 ရင်သွေးမှတ်တမ်း Quick-Log"
+        android:textStyle="bold"
+        android:textSize="13sp"
+        android:textColor="#0284c7"
+        android:layout_marginBottom="2dp" />
+    <TextView
+        android:id="@+id/txtWidgetStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="..."
+        android:textSize="11sp"
+        android:textColor="#475569"
+        android:maxLines="2"
+        android:layout_marginBottom="6dp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button android:id="@+id/btnWidgetFeed" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="🤱 နို့တိုက်" android:textSize="11sp" />
+        <Button android:id="@+id/btnWidgetPee" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="💧 ဆီးသွား" android:textSize="11sp" />
+        <Button android:id="@+id/btnWidgetPoop" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="💩 ဝမ်းသွား" android:textSize="11sp" />
+        <Button android:id="@+id/btnWidgetSleep" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="😴 အိပ်ပြီ" android:textSize="11sp" />
+    </LinearLayout>
+</LinearLayout>
