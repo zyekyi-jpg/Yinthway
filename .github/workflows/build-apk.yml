@@ -102,12 +102,19 @@ jobs:
 
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release-key.jks
+            : "${KEYSTORE_PASS:?ANDROID_KEYSTORE_PASS secret is required with ANDROID_KEYSTORE_BASE64}"
+            : "${KEY_ALIAS:?ANDROID_KEY_ALIAS secret is required with ANDROID_KEYSTORE_BASE64}"
+            : "${KEY_PASS:=$KEYSTORE_PASS}"
           else
-            keytool -genkey -v -keystore release-key.jks -alias yinthway -keyalg RSA -keysize 2048 -validity 10000 -storepass "${KEYSTORE_PASS:-babyiris2027}" -keypass "${KEY_PASS:-babyiris2027}" -dname "CN=YinthwayHmatTan, OU=BabyCare, O=Myanmar, L=Yangon, S=Yangon, C=MM"
+            echo "::warning::No ANDROID_KEYSTORE_* secrets set. Using a one-off random keystore: this APK cannot be installed as an update over a previous build. Set the secrets for a stable signature."
+            KEYSTORE_PASS=$(openssl rand -hex 16)
+            KEY_PASS="$KEYSTORE_PASS"
+            KEY_ALIAS=yinthway
+            keytool -genkey -v -keystore release-key.jks -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$KEYSTORE_PASS" -keypass "$KEY_PASS" -dname "CN=YinthwayHmatTan, OU=BabyCare, O=Myanmar, L=Yangon, S=Yangon, C=MM"
           fi
           BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           $BUILD_TOOLS_DIR/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-release-aligned.apk
-          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-key-alias "${KEY_ALIAS:-yinthway}" --ks-pass "pass:${KEYSTORE_PASS:-babyiris2027}" --key-pass "pass:${KEY_PASS:-babyiris2027}" --out app/build/outputs/apk/release/YinthwayHmatTan-v19.4.5-Signed-Release.apk app/build/outputs/apk/release/app-release-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-key-alias "$KEY_ALIAS" --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEY_PASS" --out app/build/outputs/apk/release/YinthwayHmatTan-v19.4.5-Signed-Release.apk app/build/outputs/apk/release/app-release-aligned.apk
 
       - name: Upload Signed Release & Debug APK Artifacts
         uses: actions/upload-artifact@v4
