@@ -1,4 +1,4 @@
-const CACHE_NAME = 'babycare-mm-v19.4.5-V5-idb';
+const CACHE_NAME = 'babycare-mm-v19.4.5-V5.2-idb';
 const ASSETS = [
   './',
   './index.html',
