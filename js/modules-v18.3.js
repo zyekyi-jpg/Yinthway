@@ -75,11 +75,7 @@ function addMicronutrientLog() {
   const date = document.getElementById('microDate')?.value || (typeof getLocalDateStr === 'function' ? getLocalDateStr() : new Date().toISOString().slice(0, 10));
   const note = document.getElementById('microNote')?.value.trim() || '';
 
-  const dObj = new Date(date);
-  if (!isNaN(dObj.getTime())) {
-    dObj.setMonth(dObj.getMonth() + (type.includes('Iron') ? 1 : 6));
-  }
-  const nextDue = !isNaN(dObj.getTime()) ? dObj.toISOString().slice(0, 10) : '';
+  const nextDue = addMonthsToDate(date, type.includes('Iron') ? 1 : 6);
 
   child.micronutrientLogs = child.micronutrientLogs || [];
   child.micronutrientLogs.unshift({
@@ -145,7 +141,7 @@ function evaluateRoomTempDressing() {
 
 window.addEventListener('DOMContentLoaded', () => {
   const md = document.getElementById('microDate');
-  if (md && !md.value) md.value = new Date().toISOString().slice(0, 10);
+  if (md && !md.value) md.value = (typeof getLocalDateStr === 'function' ? getLocalDateStr() : new Date().toISOString().slice(0, 10));
   renderMicronutrientLogs();
   evaluateRoomTempDressing();
 });

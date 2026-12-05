@@ -348,8 +348,15 @@ function getAgeInWeeks(dobStr) {
 }
 
 function addMonthsToDate(dobStr, months) {
+  // Month arithmetic in UTC, clamped to the last day of the target month
+  // (e.g. 31 Aug + 6 months = 28/29 Feb, not 3 Mar).
   const d = new Date(dobStr);
-  d.setMonth(d.getMonth() + months);
+  if (isNaN(d.getTime())) return '';
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + Number(months || 0));
+  const lastDay = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, lastDay));
   return d.toISOString().split('T')[0];
 }
 

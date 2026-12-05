@@ -7,8 +7,6 @@ function escapeHTML(v) {
 }
 
 function refreshTargetedSuite() {
-  if (typeof renderPregnancySuite === 'function') renderPregnancySuite();
-  if (typeof updateLastNursingSideBadge === 'function') updateLastNursingSideBadge();
   if (typeof checkAutoNightMode === 'function') checkAutoNightMode();
 }
 
