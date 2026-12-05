@@ -190,7 +190,7 @@ function buildWidgetStatusText() {
   const pee = lastOf(l => (l.type === 'ဆီး/ဝမ်း' && detail(l).includes('ဆီး')) || l.type === 'ဆီးသွား');
   const poop = lastOf(l => (l.type === 'ဆီး/ဝမ်း' && detail(l).includes('ဝမ်း')) || l.type === 'ဝမ်းသွား');
   const sleep = child.activeSleepStartStr
-    ? child.activeSleepStartStr.slice(11, 16) + ' (store.settings?.lang === 'en' ? ' sleeping since' : ' မှ အိပ်နေ')
+    ? child.activeSleepStartStr.slice(11, 16) + (store.settings?.lang === 'en' ? ' sleeping since' : ' မှ အိပ်နေ')
     : lastOf(l => l.type === 'အိပ်ချိန်' || l.type === 'အိပ်စက်ချိန်');
   return `${child.name}  🤱 ${feed}  💧 ${pee}  💩 ${poop}  😴 ${sleep}`;
 }
