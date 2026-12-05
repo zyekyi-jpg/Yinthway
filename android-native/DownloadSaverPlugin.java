@@ -13,8 +13,11 @@ import android.util.Base64;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -25,7 +28,12 @@ import java.nio.charset.StandardCharsets;
  * Saves text files (JSON/CSV/HTML) into Download/BabyCare and Base64 images (PNG/JPG) into Pictures/BabyCare (Gallery).
  * Android 10+ uses MediaStore (no storage permission needed); older versions write directly and trigger MediaScanner.
  */
-@CapacitorPlugin(name = "DownloadSaver")
+@CapacitorPlugin(
+        name = "DownloadSaver",
+        permissions = {
+                @Permission(alias = "storage", strings = { android.Manifest.permission.WRITE_EXTERNAL_STORAGE })
+        }
+)
 public class DownloadSaverPlugin extends Plugin {
 
     private void writeBytesAndResolve(PluginCall call, String name, String mime, byte[] bytes, boolean isImage) {
@@ -92,8 +100,31 @@ public class DownloadSaverPlugin extends Plugin {
         }
     }
 
+    /** Android 9 (API 28) and below need WRITE_EXTERNAL_STORAGE granted at runtime. */
+    private boolean needsStoragePermission() {
+        return Build.VERSION.SDK_INT < Build.VERSION_CODES.Q
+                && getPermissionState("storage") != PermissionState.GRANTED;
+    }
+
+    @PermissionCallback
+    private void storagePermissionCallback(PluginCall call) {
+        if (getPermissionState("storage") == PermissionState.GRANTED) {
+            doSave(call);
+        } else {
+            call.reject("Storage permission denied");
+        }
+    }
+
     @PluginMethod
     public void save(PluginCall call) {
+        if (needsStoragePermission()) {
+            requestPermissionForAlias("storage", call, "storagePermissionCallback");
+            return;
+        }
+        doSave(call);
+    }
+
+    private void doSave(PluginCall call) {
         String name = call.getString("name");
         if (name == null) name = call.getString("fileName");
         String data = call.getString("data");
