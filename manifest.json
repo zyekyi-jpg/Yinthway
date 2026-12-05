@@ -1,7 +1,7 @@
 {
-  "name": "ရင်သွေးမှတ်တမ်း | Smart Predictive Bilingual BabyCare App (v19.4.5-V5)",
+  "name": "ရင်သွေးမှတ်တမ်း | Smart Predictive Bilingual BabyCare App (v19.4.5-V6)",
   "short_name": "ရင်သွေးမှတ်တမ်း",
-  "description": "အဖေ၊ အမေနှင့် ကလေး ပြုစုစောင့်ရှောက်ရေး မြန်မာ/English အော့ဖ်လိုင်း Super-App (v19.4.5-V5)",
+  "description": "အဖေ၊ အမေနှင့် ကလေး ပြုစုစောင့်ရှောက်ရေး မြန်မာ/English အော့ဖ်လိုင်း Super-App (v19.4.5-V6)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

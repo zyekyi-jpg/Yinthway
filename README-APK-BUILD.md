@@ -67,7 +67,7 @@
 ## v19.4.5 ပြင်ဆင်ချက်များ
 - Home Widget Quick-Log: `@capacitor/app` ၏ `appUrlOpen` / `getLaunchUrl` ဖြင့် လက်တွေ့ အလုပ်လုပ်အောင် ပြင်ပြီး (တစ်ခါနှိပ် တစ်ခါပဲ မှတ်သွင်း)။
 - Biometric: `capacitor-native-biometric` plugin ထည့်ပြီး (CAMERA permission ဖယ်ရှားထား)။
-- APK signing: secrets မသတ်မှတ်ထားလျှင် default password `babyiris2027` သုံးသည်။ တည်ငြိမ်သော signature ရရန် GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS`) သတ်မှတ်ပါ။
+- APK signing: secrets မသတ်မှတ်ထားလျှင် build တိုင်း random keystore အသစ် ထုတ်သည် (hardcoded password မသုံးတော့ပါ၊ update အဖြစ် ထပ်တင်၍ မရပါ)။ တည်ငြိမ်သော signature ရရန် GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASS`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASS`) သတ်မှတ်ပါ။
 - PIN: per-install salt + ၅ ကြိမ်မှားလျှင် ခေတ္တလော့ခ်။ Backup ပြန်သွင်းရာတွင် `<` `>` ကို ဖယ်ရှားသည်။ ကလေးအမည် စသည်တို့ကို escape လုပ်ပြီး ပြသသည်။
 - Android 12+/14: "Alarms & reminders" ခွင့်ပြုချက်ကို တစ်ကြိမ် မေးသည်။
 
@@ -79,3 +79,12 @@
 - Repeating alarm: Capacitor `every+count` သည် "N မိနစ်တိုင်း" မဟုတ်သဖြင့် နောက်လာမည့် ၆ ကြိမ်ကို တိုက်ရိုက်ချိန်ပေးသည်။
 - ကာကွယ်ဆေးများတွင် 🏷️ ပုဂ္ဂလိက သင်္ကေတ၊ ဆေးပညာ ကဏ္ဍများတွင် သတိပေးချက် ထည့်ထားသည်။
 - `tests/smoke.js` — GitHub Actions တွင် APK မတည်ဆောက်မီ headless browser စမ်းသပ်မှု run သည်။
+
+## v19.4.5-V6 ပြင်ဆင်ချက်များ
+- Service Worker cache နာမည်ကို `V6` သို့ ပြောင်းပြီး update ရောက်စေသည်။
+- Micronutrient ရက်စွဲ default ကို ဒေသစံတော်ချိန်ဖြင့် ယူသည် (၀၀:၀၀–၀၆:၃၀ တွင် မနေ့ရက် မဖြစ်တော့ပါ)။
+- `addMonthsToDate` သည် လကုန်ရက် ကျော်ခြင်းကို ပြင်ပြီး ကာကွယ်ဆေး ရက်ချိန်းနှင့် micronutrient `nextDue` နှစ်ခုလုံး သုံးသည်။
+- မသတ်မှတ်ထားသော `renderPregnancySuite` / `updateLastNursingSideBadge` ခေါ်ဆိုမှု ဖယ်ရှားသည်။
+- i18n ထပ်နေသော key ၁၀ ခု ရှင်းထားသည် (`အရပ်အမြင့် (cm)` = "Height (cm)" အတိုင်း ဆက်ထားသည်)။
+- Android 9 နှင့်အောက်တွင် Backup သိမ်းရန် storage ခွင့်ပြုချက်ကို runtime တွင် မေးသည်။
+- Version label များကို V6 သို့ ညှိထားသည်။
