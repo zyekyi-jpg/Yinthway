@@ -1,0 +1,118 @@
+name: Build Signed Android APK v19.4.5 (ရင်သွေးမှတ်တမ်း)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run Automated Syntax & JSON Lint Tests
+        run: |
+          for f in js/*.js; do node --check "$f"; done
+          node -e "for (const f of ['manifest.json','vaccines.json','package.json','capacitor.config.json']) JSON.parse(require('fs').readFileSync(f,'utf8'));"
+
+      - name: Browser smoke test (headless Chromium)
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node tests/smoke.js
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Prepare www folder, Capacitor Android, Adaptive Icons & Home-Screen Widget
+        run: |
+          mkdir -p www
+          cp -r index.html style.css js manifest.json sw.js vaccines.json icons sounds www/
+          npm install
+          npx cap add android
+
+          for dir in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p android/app/src/main/res/$dir
+            if [ -f icons/icon-512.png ]; then
+              cp icons/icon-512.png android/app/src/main/res/$dir/ic_launcher.png
+              cp icons/icon-512.png android/app/src/main/res/$dir/ic_launcher_round.png
+            fi
+            if [ -f icons/ic_launcher_foreground.png ]; then
+              cp icons/ic_launcher_foreground.png android/app/src/main/res/$dir/ic_launcher_foreground.png
+            fi
+          done
+
+          if [ -f android-res/ic_launcher.xml ]; then
+            mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+            cp android-res/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+            cp android-res/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          fi
+
+          if [ -f android-res/ic_launcher_background.xml ]; then
+            mkdir -p android/app/src/main/res/values
+            cp android-res/ic_launcher_background.xml android/app/src/main/res/values/ic_launcher_background.xml
+          fi
+
+          if [ -f icons/splash.png ]; then
+            mkdir -p android/app/src/main/res/drawable
+            cp icons/splash.png android/app/src/main/res/drawable/splash.png
+          fi
+
+          mkdir -p android/app/src/main/java/com/myanmar/babycare
+          mkdir -p android/app/src/main/res/layout
+          mkdir -p android/app/src/main/res/xml
+          cp android-widget/YinthwayQuickWidget.java android/app/src/main/java/com/myanmar/babycare/YinthwayQuickWidget.java
+          # v19.1: native "save backup to Downloads" plugin + MainActivity that registers it
+          cp android-native/DownloadSaverPlugin.java android/app/src/main/java/com/myanmar/babycare/DownloadSaverPlugin.java
+          cp android-native/MainActivity.java android/app/src/main/java/com/myanmar/babycare/MainActivity.java
+          cp android-widget/yinthway_widget.xml android/app/src/main/res/layout/yinthway_widget.xml
+          cp android-widget/yinthway_widget_info.xml android/app/src/main/res/xml/yinthway_widget_info.xml
+
+          sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</activity>|            <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" android:host="localhost" /></intent-filter>\n        </activity>|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</application>|    <receiver android:name=".YinthwayQuickWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/yinthway_widget_info" /></receiver>\n    </application>|' android/app/src/main/AndroidManifest.xml
+
+          if [ -d sounds ]; then
+            mkdir -p android/app/src/main/res/raw
+            cp sounds/*.wav android/app/src/main/res/raw/
+          fi
+
+          npx cap sync android
+
+      - name: Build Debug & Signed Release APKs (Persistent Keystore)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > release-key.jks
+          else
+            keytool -genkey -v -keystore release-key.jks -alias yinthway -keyalg RSA -keysize 2048 -validity 10000 -storepass "${KEYSTORE_PASS:-babyiris2027}" -keypass "${KEY_PASS:-babyiris2027}" -dname "CN=YinthwayHmatTan, OU=BabyCare, O=Myanmar, L=Yangon, S=Yangon, C=MM"
+          fi
+          BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          $BUILD_TOOLS_DIR/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-release-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-key-alias "${KEY_ALIAS:-yinthway}" --ks-pass "pass:${KEYSTORE_PASS:-babyiris2027}" --key-pass "pass:${KEY_PASS:-babyiris2027}" --out app/build/outputs/apk/release/YinthwayHmatTan-v19.4.5-Signed-Release.apk app/build/outputs/apk/release/app-release-aligned.apk
+
+      - name: Upload Signed Release & Debug APK Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: YinthwayHmatTan-v19.4.5-Signed-APKs
+          path: |
+            android/app/build/outputs/apk/release/YinthwayHmatTan-v19.4.5-Signed-Release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk
