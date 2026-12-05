@@ -1,0 +1,21 @@
+{
+  "appId": "com.myanmar.babycare",
+  "appName": "ရင်သွေးမှတ်တမ်း",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#f7d6c4"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "backgroundColor": "#f7d6c4",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_launcher",
+      "iconColor": "#0e7490"
+    }
+  }
+}

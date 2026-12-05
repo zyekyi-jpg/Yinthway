@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0284c7" />
+  <title>ရင်သွေးမှတ်တမ်း | Pregnancy & BabyCare Super-App (v19.4.5)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- 4-Digit PIN Lock Overlay -->
+<div id="pinLockOverlay" class="pin-overlay" style="display:none;">
+  <div class="pin-card">
+    <div style="font-size:2.4rem; margin-bottom:6px;">🔒</div>
+    <h3 style="color:var(--primary); margin-bottom:4px;">ရင်သွေးမှတ်တမ်း လုံခြုံရေး</h3>
+    <p id="pinPromptText" style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">ဂဏန်း ၄ လုံး PIN နံပါတ် ရိုက်ထည့်ပါ</p>
+    <div class="pin-dots" id="pinDotsDisplay">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div id="pinErrorMsg" style="color:var(--danger); font-size:0.8rem; min-height:20px; margin-bottom:8px;"></div>
+    <div class="pin-keypad">
+      <button onclick="pressPinKey('1')">1</button>
+      <button onclick="pressPinKey('2')">2</button>
+      <button onclick="pressPinKey('3')">3</button>
+      <button onclick="pressPinKey('4')">4</button>
+      <button onclick="pressPinKey('5')">5</button>
+      <button onclick="pressPinKey('6')">6</button>
+      <button onclick="pressPinKey('7')">7</button>
+      <button onclick="pressPinKey('8')">8</button>
+      <button onclick="pressPinKey('9')">9</button>
+      <button class="pin-fn" onclick="clearPinInput()">ရှင်းမည်</button>
+      <button onclick="pressPinKey('0')">0</button>
+      <button class="pin-fn" onclick="backspacePinInput()">⌫</button>
+    </div>
+    <button type="button" id="biometricUnlockBtn" class="btn btn-outline" style="width:100%; margin-top:10px; font-weight:700;" onclick="unlockWithBiometrics()">👆 လက်ဗွေ / Biometric ဖြင့် ဖွင့်မည်</button>
+  </div>
+</div>
+
+<div id="toastBanner" class="toast-banner"></div>
+
+<header class="no-print">
+  <div class="header-top">
+    <div class="header-title" data-i18n="appTitle">👶 ရင်သွေးမှတ်တမ်း</div>
+    <div class="header-actions">
+      <button class="btn-sm" id="langSwitchBtn" style="background:rgba(255,255,255,0.22); font-weight:700;" onclick="toggleAppLanguage()">🌐 EN</button>
+      <button class="btn-sm" onclick="openChildModal()" data-i18n="btnAddChild">+ ကလေး</button>
+      <div class="more-wrap">
+        <button class="btn-sm" id="moreMenuBtn" onclick="toggleMoreMenu(event)" aria-haspopup="true">⋯</button>
+        <div class="more-menu" id="moreMenu">
+          <button type="button" onclick="closeMoreMenu(); openSearchModal()" data-i18n="btnSearch">🔍 ရှာရန်</button>
+          <button type="button" onclick="closeMoreMenu(); openGuideModal()" data-i18n="btnGuide">📚 လမ်းညွှန်</button>
+          <button type="button" onclick="closeMoreMenu(); openReportModal()" data-i18n="btnReport">📄 အစီရင်ခံစာ</button>
+        </div>
+      </div>
+      <button class="btn-sm" onclick="openSettings()">⚙️</button>
+    </div>
+  </div>
+  <div class="child-selector">
+    <select id="childSelect" onchange="switchChild()"></select>
+    <button class="btn-sm" onclick="editCurrentChild()">ပြင်ရန်</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Child Profile Card with Photo -->
+  <div class="card profile-card" id="profileSummaryCard"></div>
+  <div id="stockAlertBanner"></div>
+  <div id="wonderWeekBanner"></div>
+  <div id="weeklyCareTipCard"></div>
+  <div id="doctorFollowupBanner"></div>
+  
+  <div id="reminderBanner"></div>
+  <div id="backupReminderBanner"></div>
+
+  <!-- TAB 1: NEWBORN HOME / DAILY CARE -->
+  <section id="tab-daily" class="tab-section active">
+    <!-- Twins / Multiples One-Tap Switcher Bar (v19.4.5) -->
+    <div id="twinsQuickSwitcherBar" style="display:none; margin-bottom:10px; padding:8px 10px; background:var(--primary-light); border:1px solid var(--primary); border-radius:10px;">
+      <div style="font-size:0.75rem; font-weight:700; color:var(--primary); margin-bottom:5px;">👶👶 အမွှာပူး / မွေးချင်း အမြန်ပြောင်းခလုတ် (Quick Child Switcher)</div>
+      <div id="twinsQuickBtns" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+    </div>
+
+    <!-- One-Tap Quick Log (v19.4.5 - Feed/Pee/Poop/Sleep/Wake/Temp/Med + Undo) -->
+    <div class="card" style="padding:12px;">
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>⚡ အမြန်မှတ်တမ်း (One-Tap Quick Log)</span>
+        <button type="button" id="undoLastActionBtn" class="btn-sm" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; font-weight:700; display:none;" onclick="undoLastStoreAction()" title="နောက်ဆုံးမှတ်တမ်းကို နောက်ပြန်ဆုတ်မည်">↩️ နောက်ပြန် (Undo)</button>
+      </div>
+      <div class="instant-grid" style="grid-template-columns:repeat(4, 1fr); gap:5px;">
+        <button type="button" class="instant-btn i-pink" onclick="quickLogPreset('feed')">
+          <span>🤱</span>နို့တိုက်ပြီး
+        </button>
+        <button type="button" class="instant-btn i-blue" onclick="quickLogPreset('pee')">
+          <span>💧</span>ဆီးသွားပြီ
+        </button>
+        <button type="button" class="instant-btn i-amber" onclick="quickLogPreset('poop')">
+          <span>💩</span>ဝမ်းသွားပြီ
+        </button>
+        <button type="button" class="instant-btn i-indigo" style="background:#e0e7ff; color:#3730a3;" onclick="quickLogPreset('sleep')">
+          <span>😴</span>အိပ်ပျော်ပြီ
+        </button>
+        <button type="button" class="instant-btn i-purple" onclick="quickLogPreset('wake')">
+          <span>☀️</span>အိပ်ရာနိုးပြီ
+        </button>
+        <button type="button" class="instant-btn" style="background:#fee2e2; color:#b91c1c;" onclick="quickLogPreset('temp')">
+          <span>🌡️</span>အပူချိန်
+        </button>
+        <button type="button" class="instant-btn" style="background:#dcfce7; color:#15803d;" onclick="quickLogPreset('med')">
+          <span>💊</span>ဆေးတိုက်ပြီး
+        </button>
+      </div>
+      <div id="activeSleepBadgeBox" style="margin-top:7px;"></div>
+    </div>
+
+    <!-- Today at a Glance + Daily Hydration & Day/Night Sleep -->
+    <div class="card">
+      <div class="card-title">
+        <span>✨ ဒီနေ့ အကျဉ်းချုပ် & ရေဓာတ်ပန်းတိုင်</span>
+        <span class="badge badge-info" id="todayDateBadge"></span>
+      </div>
+      <!-- Smart Next-Feed & Wake-Window Countdown + 7-Day Trend Badge (v19.4.5) -->
+      <div id="smartFeedWakePredictorBox" style="margin-bottom:10px;"></div>
+      <div id="weeklyTrendBadgeBox" style="margin-bottom:10px;"></div>
+      <div id="hydrationTargetBox" style="margin-bottom:10px;"></div>
+      <div class="glance-grid" id="todayGlanceGrid"></div>
+      <div id="dayNightSleepBox" style="margin-top:10px;"></div>
+      <div id="dailyInsightBox" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- 24-Hour Visual Timeline Grid -->
+    <div class="card">
+      <div class="card-title">
+        <span>📊 ၂၄ နာရီ အချိန်ဇယားကွက် (24h Timeline)</span>
+        <span style="font-size:0.74rem; color:var(--muted);">🩷နို့ · 💜အိပ် · 💛ဆီး/ဝမ်း</span>
+      </div>
+      <div id="timeline24hGrid" class="timeline-24h"></div>
+    </div>
+
+    <!-- Quick Log & Edit Form -->
+    <div class="card" id="dailyFormCard">
+      <div class="card-title">
+        <span id="dailyFormTitle">🍼 အသေးစိတ် မှတ်တမ်းသွင်းရန်</span>
+        <button id="cancelEditDailyBtn" class="btn-sm" style="display:none; background:var(--muted);" onclick="cancelEditDaily()">ပယ်ဖျက်</button>
+      </div>
+      <input type="hidden" id="editDailyId" />
+      <div class="quick-chips">
+        <button class="q-chip" onclick="quickPreset('မိခင်နို့တိုက်')">🤱 မိခင်နို့</button>
+        <button class="q-chip" onclick="quickPreset('နို့ဘူးတိုက်')">🍼 နို့ဘူး</button>
+        <button class="q-chip" onclick="quickPreset('ဖြည့်စွက်စာ')">🥣 ဖြည့်စွက်စာ</button>
+        <button class="q-chip" onclick="quickPreset('အိပ်ချိန်')">😴 အိပ်ချိန်</button>
+        <button class="q-chip" onclick="quickPreset('ဆီး/ဝမ်း')">🧷 ဆီး/ဝမ်း</button>
+        <button class="q-chip" onclick="quickPreset('Tummy Time')">🤸 Tummy Time</button>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>အမျိုးအစား</label>
+          <select id="dType" class="form-control" onchange="onDailyTypeChange()">
+            <option value="မိခင်နို့တိုက်">🤱 မိခင်နို့တိုက်</option>
+            <option value="နို့ဘူးတိုက်">🍼 နို့ဘူးတိုက်</option>
+            <option value="နို့ညှစ်မှတ်တမ်း">🧴 မိခင်နို့ညှစ်</option>
+            <option value="ဖြည့်စွက်စာ">🥣 ဖြည့်စွက်စာကျွေး</option>
+            <option value="အိပ်ချိန်">😴 အိပ်ချိန်မှတ်တမ်း</option>
+            <option value="နိုးထချိန်">☀️ အိပ်ရာနိုးထချိန်</option>
+            <option value="ဆီး/ဝမ်း">🧷 ဆီး / ဝမ်း အခြေအနေ</option>
+            <option value="Tummy Time">🤸 Tummy Time လေ့ကျင့်</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>အချိန်</label>
+          <input type="datetime-local" id="dTime" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group" id="breastSideGroup" style="display:none;">
+        <label>ဘယ်ဘက် / ညာဘက်</label>
+        <select id="dSide" class="form-control">
+          <option value="ဘယ်">ဘယ်ဘက်</option>
+          <option value="ညာ">ညာဘက်</option>
+          <option value="နှစ်ဘက်">နှစ်ဘက်စလုံး</option>
+        </select>
+      </div>
+      <div id="diaperTypeGroup" style="display:none;">
+        <div class="grid-2">
+          <div class="form-group">
+            <label>ဆီး / ဝမ်း အမျိုးအစား</label>
+            <select id="dDiaperKind" class="form-control" onchange="onDiaperKindChange()">
+              <option value="ဆီး (Wet)">💧 ဆီး (Wet)</option>
+              <option value="ဝမ်း (Dirty)">💩 ဝမ်း (Dirty)</option>
+              <option value="ဆီး + ဝမ်း">💧💩 ဆီး + ဝမ်း</option>
+            </select>
+          </div>
+          <div class="form-group" id="diaperColorWrap" style="display:none;">
+            <label>ဝမ်းအရောင်နှင့် ပုံစံ</label>
+            <select id="dDiaperColor" class="form-control">
+              <option value="အဝါရောင် (ပုံမှန်)">🟡 အဝါရောင် (ပုံမှန်)</option>
+              <option value="အစိမ်းရောင်">🟢 အစိမ်းရောင်</option>
+              <option value="အညိုရောင် (ပျစ်)">🟤 အညိုရောင် (ပျစ်)</option>
+              <option value="အမည်းရောင် (မွေးစချေး)">⚫ အမည်းရောင် (မွေးစချေး)</option>
+              <option value="ဝမ်းအရည်များ (ဝမ်းလျှော)">💦 ဝမ်းအရည်များ (ဝမ်းလျှော)</option>
+              <option value="⚠️ မီးခိုး/အဖြူ/သွေးပါ (ဆရာဝန်ပြရန်)">🚨 မီးခိုး/အဖြူ/သွေးပါ</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label id="dDetailLabel">အသေးစိတ် (ပမာဏ ml / မိနစ် / မှတ်ချက်)</label>
+        <input type="text" id="dDetail" placeholder="ဥပမာ - 90 ml သို့မဟုတ် ၁၅ မိနစ်" class="form-control" />
+      </div>
+      <button class="btn" id="saveDailyBtn" onclick="addDailyLog()">မှတ်တမ်းထည့်မည်</button>
+    </div>
+
+    
+
+    <!-- Multi-Metric 7-Day Trend Charts (Sleep, Feeding, Diaper) -->
+    <div class="card">
+      <div class="card-title">
+        <span>📈 မှတ်တမ်း ခွဲခြမ်းစိတ်ဖြာမှု ဂရပ်များ</span>
+        <select id="sleepChartRange" class="filter-date-input" onchange="renderDaily()">
+          <option value="7">၇ ရက်စာ</option>
+          <option value="14">၁၄ ရက်စာ</option>
+          <option value="30">၃၀ ရက်စာ</option>
+          <option value="all">မှတ်တမ်းအားလုံး (လအလိုက်)</option>
+        </select>
+      </div>
+      <div class="timer-tabs" style="margin-bottom:8px;">
+        <button class="timer-tab-btn active" id="dChartTabSleep" onclick="switchDailyChartMetric('sleep')">🌙 အိပ်ချိန် (နာရီ)</button>
+        <button class="timer-tab-btn" id="dChartTabFeed" onclick="switchDailyChartMetric('feed')">🍼 နို့တိုက် (ကြိမ်/ml)</button>
+        <button class="timer-tab-btn" id="dChartTabDiaper" onclick="switchDailyChartMetric('diaper')">🧷 ဆီး/ဝမ်း (ကြိမ်)</button>
+      </div>
+      <div id="dailyChartSummaryText" style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;"></div>
+      <canvas id="sleepChart" width="400" height="175"></canvas>
+    </div>
+
+    <!-- Formula Mixing Calculator & Breastmilk Pumping Expiry Tracker -->
+    <div class="card">
+      <div class="card-title">🍼 နို့မှုန့်ဖျော်စပ်မှု တွက်ချက်စက် & မိခင်နို့ရည် သက်တမ်းတွက်စက်</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label data-i18n="lblTargetWater">တိုက်လိုသည့် ရေပမာဏ (ml)</label>
+          <input type="number" id="calcWaterMl" value="90" step="10" class="form-control" oninput="calculateFormulaScoops()" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblScoopRatio">၁ ဇွန်းလျှင် ရေအချိုး</label>
+          <select id="calcScoopRatio" class="form-control" onchange="calculateFormulaScoops()">
+            <option value="30">၁ ဇွန်း = ရေ 30 ml (စံနှုန်းအများစု)</option>
+            <option value="40">၁ ဇွန်း = ရေ 40 ml</option>
+            <option value="60">၁ ဇွန်း = ရေ 60 ml</option>
+          </select>
+        </div>
+      </div>
+      <div id="formulaCalcResult" class="alert-green" style="font-weight:700; text-align:center;">🥄 နို့မှုန့် 3 ဇွန်း တိတိ ခပ်ထည့်ပါ (ရေ 90 ml အတွက်)</div>
+
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+      <div style="font-weight:700; font-size:0.88rem; margin-bottom:8px; color:var(--primary);">🧊 မိခင်နို့ရည် ညှစ်သိမ်းဆည်းမှု & သက်တမ်းတွက်စက် (Freezer Stash)</div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>ပမာဏ (ml/oz)</label>
+          <input type="text" id="bmStashAmount" placeholder="ဥပမာ 120ml" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>သိမ်းဆည်းနေရာ</label>
+          <select id="bmStashStorage" class="form-control">
+            <option value="room">အခန်းအပူချိန် (၄ နာရီ)</option>
+            <option value="fridge" selected>ရေခဲသေတ္တာအောက်ထပ် (၄ ရက်)</option>
+            <option value="freezer">အပေါ်ထပ် ခဲခန်း (၆ လ)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ညှစ်သည့်အချိန်</label>
+          <input type="datetime-local" id="bmStashTime" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--primary); width:100%; padding:8px;" onclick="addMilkStashItem()">+ နို့ရည်အိတ် မှတ်တမ်းသွင်းမည်</button>
+      <div id="milkStashList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Baby Expense & Budget Tracker -->
+    <div class="card">
+      <div class="card-title">
+        <span>💰 ကလေးအသုံးစရိတ် မှတ်တမ်း (Expense Tracker)</span>
+        <span class="badge badge-info" id="monthlyExpenseBadge">ဒီလ: 0 ကျပ်</span>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>အမျိုးအစား</label>
+          <select id="expCat" class="form-control">
+            <option value="🍼 နို့မှုန့် / အာဟာရ">🍼 နို့မှုန့် / အာဟာရ</option>
+            <option value="🧷 ဒိုက်ပါ / အသုံးအဆောင်">🧷 ဒိုက်ပါ / အသုံးအဆောင်</option>
+            <option value="💉 ကာကွယ်ဆေး / ဆေးခန်း">💉 ကာကွယ်ဆေး / ဆေးခန်း</option>
+            <option value="👕 အဝတ်အစား / အရုပ်">👕 အဝတ်အစား / အရုပ်</option>
+            <option value="📦 အခြား">📦 အခြား</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ကုန်ကျငွေ (ကျပ်)</label>
+          <input type="number" id="expAmount" placeholder="ဥပမာ - 25000" class="form-control" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ရက်စွဲ</label>
+          <input type="date" id="expDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>အကြောင်းအရာ မှတ်ချက်</label>
+          <input type="text" id="expNote" placeholder="ဥပမာ - Merries M 1ထုပ်" class="form-control" />
+        </div>
+      </div>
+      <button class="btn" onclick="addExpenseLog()">💰 အသုံးစရိတ် မှတ်တမ်းထည့်မည်</button>
+      <div id="expenseBreakdownBox" style="margin-top:8px;"></div>
+      <div id="expenseList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Daily Timeline List with Date Filter -->
+        <!-- Monthly Activity & Health Calendar View (v14.0) -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div class="card-title" style="margin-bottom:0;" data-i18n="calViewTitle">📅 လအလိုက် မှတ်တမ်း ပြက္ခဒိန် (Activity Calendar)</div>
+        <div style="display:flex; gap:4px; align-items:center;">
+          <button type="button" class="btn-sm" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="changeCalendarMonth(-1)">◀</button>
+          <span id="calendarMonthLabel" style="font-size:0.8rem; font-weight:700; min-width:95px; text-align:center;"></span>
+          <button type="button" class="btn-sm" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="changeCalendarMonth(1)">▶</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.72rem; color:var(--muted); margin-bottom:6px;">
+        <span>🔵 နေ့စဉ်မှတ်တမ်း</span>
+        <span>🔴 အဖျား/ဆေးခန်း</span>
+        <span>🟢 ကာကွယ်ဆေး/ကြီးထွားမှု</span>
+      </div>
+      <div id="monthlyCalendarGrid"></div>
+      <div id="calendarDayDetailBox" style="margin-top:8px;"></div>
+    </div>
+
+<div class="card">
+      <div class="card-title">
+        <span>🕒 နေ့စဉ် မှတ်တမ်းအားလုံး (<span id="totalDailyCount">0</span>) <button type="button" id="undoDailyHeaderBtn" class="btn-sm" style="background:#fef3c7; color:#92400e; border:1px solid #f59e0b; font-weight:700; display:none; margin-left:4px;" onclick="undoLastStoreAction()">↩️ နောက်ပြန် (Undo)</button></span>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <input type="date" id="dailyFilterDate" class="filter-date-input" onchange="renderDaily()" />
+          <button class="btn-sm" style="background:var(--primary-light); color:var(--primary);" onclick="clearDailyDateFilter()">အားလုံး</button>
+        </div>
+      </div>
+      <div id="dailyList"></div>
+    </div>
+  
+    <!-- Smart Baby Shopping & Restock List + Budget Calculator (v19.4.5) -->
+    <div class="card">
+      <div class="card-title">
+        <span>🛒 ကလေးအသုံးအဆောင် ဝယ်ယူရန်စာရင်း & ကုန်ကျစရိတ်</span>
+        <button type="button" class="btn-sm" style="background:var(--success); color:white;" onclick="shareShoppingList()">📤 ပို့မည်</button>
+      </div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>ပစ္စည်းအမည်</label>
+          <input type="text" id="shopItemName" placeholder="ဥပမာ ဒိုက်ပါ M / နို့မှုန့်" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>အရေအတွက်</label>
+          <input type="text" id="shopItemQty" placeholder="၂ ထုပ်" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ခန့်မှန်းတန်ဖိုး (ကျပ်)</label>
+          <input type="number" id="shopItemCost" placeholder="25000" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--primary); width:100%; padding:8px;" onclick="addBabyShoppingItem()">+ ဝယ်ရန်စာရင်း ထည့်မည်</button>
+      <div id="babyShoppingList" style="margin-top:8px;"></div>
+      <div id="babyShoppingTotal" style="font-size:0.8rem; font-weight:700; color:var(--primary); margin-top:6px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: VACCINES -->
+  <section id="tab-vaccines" class="tab-section">
+    <div class="card">
+      <div class="card-title">
+        <span>💉 ကာကွယ်ဆေး အချိန်ဇယား (မြန်မာ EPI)</span>
+        <span class="badge badge-info" id="vacProgressBadge">0/0</span>
+      </div>
+      <div id="vaccineCountdownBox" class="alert-green" style="margin-bottom:8px; font-size:0.8rem;"></div>
+      <button type="button" class="btn btn-sm" style="background:#0284c7; color:white; width:100%; padding:9px; margin-bottom:8px; font-weight:700;" onclick="openReportModal()">🩺 ဆရာဝန်ပြသရန် အစီရင်ခံစာ ကြည့်မည်</button>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <button type="button" class="btn-sm btn-outline" style="flex:1;" onclick="addCustomVaccineEntry()">+ အပိုကာကွယ်ဆေး ထပ်တိုးမည် (JSON)</button>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:8px;">
+        မွေးသက္ကရာဇ်အရ ထိုးရမည့်ရက်စွဲများကို အလိုအလျောက် တွက်ချက်ပေးထားပါသည်။ ထိုးပြီးပါက အမှန်ခြစ်ပါ။
+      </p>
+      <div class="med-disclaimer">💉 ကာကွယ်ဆေးဇယားသည် အကိုးအကားသာ ဖြစ်ပါသည်။ ဆရာဝန်/ကျန်းမာရေးဌာန၏ လက်ရှိ ညွှန်ကြားချက်နှင့် တိုက်ဆိုင်စစ်ဆေးပါ။ <span class="vac-private">🏷️ ပုဂ္ဂလိက</span> သင်္ကေတပါသော ဆေးများသည် အခြေခံ အစိုးရ EPI ဇယားတွင် မပါဘဲ ဆေးခန်းတွင် ရွေးချယ်ထိုးနိုင်သော ဆေးများ ဖြစ်ပါသည်။</div>
+      <button class="btn btn-outline" style="margin-bottom:10px; padding:8px;" onclick="exportVaccinesToICS()">📅 ဖုန်း Calendar ထဲသို့ ဆေးထိုးရက်များ ထည့်သွင်းမည် (.ICS)</button>
+      <div id="vaccineList"></div>
+    </div>
+  
+    <!-- Post-Vaccine 48-Hour Symptom & Fever Watcher (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--warning);">
+      <div class="card-title">🌡️ ကာကွယ်ဆေးထိုးပြီး ၄၈ နာရီ ဘေးထွက်ဆိုးကျိုး စောင့်ကြည့်မှတ်တမ်း</div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>ကာကွယ်ဆေးအမည်</label>
+          <input type="text" id="pvVacName" placeholder="ဥပမာ Penta-1" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ကိုယ်အပူချိန် (°F)</label>
+          <input type="number" step="0.1" id="pvTempF" placeholder="99.5" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>လက္ခဏာ</label>
+          <select id="pvSymptom" class="form-control">
+            <option value="ပုံမှန် (လန်းဆန်း)">ပုံမှန် (လန်းဆန်း)</option>
+            <option value="ဆေးထိုးနေရာ အနည်းငယ်နီ/ရောင်">ဆေးထိုးနေရာ နီ/ရောင်</option>
+            <option value="ကိုယ်ပူ / ဂျီကျငိုယို">ကိုယ်ပူ / ဂျီကျငိုယို</option>
+            <option value="အဖျားကြီး 101°F အထက်">အဖျားကြီး 101°F အထက်</option>
+          </select>
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--primary); width:100%; padding:8px;" onclick="addPostVaccineLog()">+ ဆေးထိုးပြီး လက္ခဏာ မှတ်မည်</button>
+      <div id="postVaccineLogList" style="margin-top:8px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: GROWTH -->
+  <section id="tab-growth" class="tab-section">
+    <div class="card">
+      <div class="card-title">📏 ကြီးထွားမှု တိုင်းတာချက် အသစ်ထည့်ရန်</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>တိုင်းတာသည့်ရက်စွဲ</label>
+          <input type="date" id="gDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label id="lblWeight">ကိုယ်အလေးချိန် (kg)</label>
+          <input type="number" step="0.01" id="gWeight" placeholder="ဥပမာ - 6.5" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label id="lblHeight">အရပ်အမြင့် (cm)</label>
+          <input type="number" step="0.1" id="gHeight" placeholder="ဥပမာ - 62.0" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label id="lblHead">ဦးခေါင်းလုံးပတ် (cm)</label>
+          <input type="number" step="0.1" id="gHead" placeholder="ဥပမာ - 40.5" class="form-control" />
+        </div>
+      </div>
+      <button class="btn" onclick="addGrowth()">မှတ်တမ်းသိမ်းပြီး WHO စံနှုန်းစစ်မည်</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 WHO စံနှုန်း ကြီးထွားမှုဂရပ် (၃ မျိုး)</div>
+      <div class="timer-tabs" style="margin-bottom:10px;">
+        <button class="timer-tab-btn active" id="gChartTabWeight" onclick="switchGrowthChartMetric('weight')">⚖️ ကိုယ်အလေးချိန်</button>
+        <button class="timer-tab-btn" id="gChartTabHeight" onclick="switchGrowthChartMetric('height')">📏 အရပ်အမြင့်</button>
+        <button class="timer-tab-btn" id="gChartTabHead" onclick="switchGrowthChartMetric('head')">🗣️ ဦးခေါင်းလုံးပတ်</button>
+      </div>
+      <div id="whoAssessment" style="margin-bottom:12px;"></div>
+      <canvas id="growthChart" width="400" height="220"></canvas>
+    </div>
+
+    <!-- Twin / Sibling Growth Comparison & Smart Routine Builder (v11.0) -->
+    <div class="card">
+      <div class="card-title" data-i18n="twinCompareTitle">👯 ကလေးများ ကြီးထွားမှု & နေ့စဉ်လုပ်ငန်းဆောင်တာ နှိုင်းယှဉ်ဇယား</div>
+      <div id="twinComparisonTableBox" style="margin-bottom:10px;"></div>
+      <div style="font-weight:700; font-size:0.86rem; color:var(--primary); margin-bottom:6px;" data-i18n="smartRoutineTitle">🗓️ လွန်ခဲ့သော ၇ ရက်အပေါ် အခြေခံသည့် စမတ် နေ့စဉ်အချိန်ဇယား (Smart Routine)</div>
+      <div id="smartRoutineBox" class="alert-green" style="font-size:0.82rem; margin-bottom:8px;"></div>
+      <div id="siblingComparisonBox" style="font-size:0.8rem; line-height:1.55;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 တိုင်းတာမှု မှတ်တမ်းဟောင်းများ</div>
+      <div id="growthList"></div>
+    </div>
+  
+    <!-- Smart Diaper & Clothes Size Predictor (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--success);">
+      <div class="card-title">🧷 ဒိုက်ပါ & အဝတ်အစား ဆိုဒ် ခန့်မှန်းစက် (Smart Size Predictor)</div>
+      <div id="diaperSizePredictorBox" style="font-size:0.82rem; line-height:1.55;"></div>
+    </div>
+  
+
+  </section>
+
+  <!-- TAB 4: MILESTONES, TEETH CHART, MONTHLY PHOTO CARD & ALLERGY -->
+  <section id="tab-milestones" class="tab-section">
+    <!-- Monthly Photo Milestone Card Generator -->
+    <div class="card">
+      <div class="card-title">📸 လစဉ် မှတ်တမ်းဓာတ်ပုံ ကတ်ပြား (Monthly Milestone Card)</div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">လပြည့် မှတ်တမ်းပုံလေး ရွေးချယ်ပြီး ဖုန်းထဲသို့ အမှတ်တရ ပုံအဖြစ် သိမ်းဆည်းနိုင်ပါသည်-</p>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>လပြည့် / ခေါင်းစဉ်</label>
+          <input type="text" id="mcTitle" placeholder="ဥပမာ - ၃ လပြည့် အမှတ်တရ" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ဓာတ်ပုံ ရွေးရန်</label>
+          <button type="button" class="btn btn-outline" style="padding:8px;" onclick="document.getElementById('mcPhotoInput').click()">📷 ပုံရွေးမည်</button>
+          <input type="file" id="mcPhotoInput" accept="image/*" style="display:none;" onchange="handleMilestoneCardPhoto(event)" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ဒီလအတွင်း တတ်မြောက်လာသည့် အရာများ</label>
+        <input type="text" id="mcNote" placeholder="ဥပမာ - ခေါင်းမတ်မတ်ထောင်နိုင်ပြီ၊ ပြုံးပြတတ်ပြီ" class="form-control" />
+      </div>
+      <canvas id="milestoneCardCanvas" width="600" height="420" style="width:100%; border-radius:12px; border:1px solid var(--border); margin-bottom:8px;"></canvas>
+      <button class="btn" style="background:var(--secondary);" onclick="downloadMilestoneCard()">📥 Milestone Card ပုံသိမ်းမည်</button>
+    </div>
+
+    <!-- Interactive Baby Teeth Chart -->
+        <!-- Compressed Memory Photo Journal Timeline (v15/v16) -->
+    <div class="card">
+      <div class="card-title">🖼️ ရင်သွေး ဓာတ်ပုံ အယ်လ်ဘမ် & အမှတ်တရ မှတ်စုများ (Memories & Photos)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ခေါင်းစဉ် / အမှတ်တရ</label>
+          <input type="text" id="pjCaption" placeholder="ဥပမာ - ကိုယ်ဝန် ၂၄ ပတ် / ပထမဆုံး ပြုံးတဲ့နေ့" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ရက်စွဲ</label>
+          <input type="date" id="pjDate" class="form-control" />
+        </div>
+      </div>
+      <input type="file" id="pjPhotoInput" accept="image/*" style="display:none;" onchange="handlePhotoJournalUpload(event)" />
+      <button type="button" class="btn" style="background:var(--secondary);" onclick="document.getElementById('pjPhotoInput').click()">📷 ဓာတ်ပုံရွေးပြီး အယ်လ်ဘမ်ထဲ သိမ်းမည်</button>
+      <div id="photoJournalGallery" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:10px;">
+      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
+      <div style="font-weight:700; font-size:0.86rem; color:var(--primary); margin-bottom:6px;">📝 ပထမဆုံး အမှတ်တရ မှတ်စုတို (Quick Memory Note)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>နေ့စွဲ</label>
+          <input type="date" id="mDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>အကြောင်းအရာ</label>
+          <input type="text" id="mNote" placeholder="ဥပမာ - အောက်သွား ၂ ချောင်းစပေါက်" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline" onclick="addMemoryNote()">📝 အမှတ်တရ စာတို သိမ်းမည်</button>
+      <div id="memoryList" style="margin-top:10px;"></div>
+</div>
+    </div>
+
+    <!-- Screen-Free Speech & Brain Stimulation Guide (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--primary);">
+      <div class="card-title">🗣️ Screen-Free စကားပြော & ဦးနှောက်ဖွံ့ဖြိုးမှု လေ့ကျင့်ခန်းများ</div>
+      <div class="alert-green" style="font-size:0.81rem; line-height:1.55;">
+        • <strong>အသက် ၂ နှစ်အောက် Screen Time လုံးဝရှောင်ပါ:</strong> ဖုန်း/တီဗီ ပြခြင်းသည် စကားပြောနောက်ကျခြင်းနှင့် အာရုံစူးစိုက်မှု အားနည်းခြင်းကို ဖြစ်စေနိုင်ပါသည်။<br>
+        • <strong>နေ့စဉ် လေ့ကျင့်နည်း ၃ မျိုး:</strong> (၁) ရေချိုးချိန်၊ အဝတ်လဲချိန်တိုင်း မိဘလုပ်နေသည့်အရာကို အသံထွက် ပြောပြပေးပါ (Sportscasting)၊ (၂) ကလေးအသံထွက်လာတိုင်း ပြုံးပြပြီး စကားပြန်ပြောပေးပါ (Serve & Return)၊ (၃) ညအိပ်ရာဝင်တိုင်း ရုပ်ပုံစာအုပ်လေးများ လက်ညှိုးထိုး၍ ဖတ်ပြပေးပါ။
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🦷 သွားပေါက်မှတ်တမ်း ပုံစံခွက် (Baby Teeth Chart)</span>
+        <span class="badge badge-info" id="teethCountBadge">0/20 ချောင်း</span>
+      </div>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">စပေါက်လာသည့် သွားနေရာလေးကို နှိပ်ပြီး မှတ်သားပါ (ပြန်နှိပ်လျှင် ဖြုတ်နိုင်သည်)-</p>
+      <div id="babyTeethChart" class="teeth-chart-box"></div>
+      <div id="interactiveTeethingGrid" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; margin-top:8px;"></div>
+      <div id="teethingGuideTip" class="alert-green" style="margin-top:8px; font-size:0.78rem;">💡 သွားဖုံးယားယံပါက သန့်ရှင်းသော အဝတ်စအေးအေးလေး ကိုက်စေခြင်း သို့မဟုတ် လက်သန့်သန့်ဖြင့် သွားဖုံးကို ညင်သာစွာ နှိပ်နယ်ပေးပါ။</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌟 အသက်အလိုက် ဖွံ့ဖြိုးမှု မှတ်တိုင်များ</div>
+      <div id="pretermAdjustedAgeBanner" style="margin-bottom:8px;"></div>
+      <div id="milestoneList"></div>
+    </div>
+
+    <!-- Solid Food & Allergy Tracker -->
+    <div class="card">
+      <div class="card-title">🥣 ဖြည့်စွက်စာနှင့် ဓာတ်မတည့်မှု စောင့်ကြည့်စာရင်း</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>စကျွေးသည့် ရက်စွဲ</label>
+          <input type="date" id="fDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>အစားအစာ အမည်</label>
+          <input type="text" id="fName" placeholder="ဥပမာ - ကြက်ဥအနှစ်၊ ငှက်ပျောသီး" class="form-control" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>တုံ့ပြန်မှု အခြေအနေ</label>
+          <select id="fReaction" class="form-control">
+            <option value="ok">✅ အဆင်ပြေသည် (ဓာတ်မတည့်မှုမရှိ)</option>
+            <option value="mild">⚠️ အနည်းငယ် မတည့် (အနီစက်/ဗိုက်နာ)</option>
+            <option value="allergy">🚨 ဓာတ်မတည့်ပါ (ရှောင်ကြဉ်ရန်)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>မှတ်ချက်</label>
+          <input type="text" id="fNote" placeholder="ကြိုက်နှစ်သက်မှု / လက္ခဏာ" class="form-control" />
+        </div>
+      </div>
+      <button class="btn" onclick="addFoodTrial()">အစားအစာ မှတ်တမ်းသိမ်းမည်</button>
+      <div id="foodTrialList" style="margin-top:12px;"></div>
+    </div>
+
+    
+
+    <!-- 6-24 Months Baby Food Recipes Library -->
+    <div class="card">
+      <div class="card-title">🥣 ဖြည့်စွက်စာ မီနူး (6-24 Months Baby Food Recipes)</div>
+      <div id="recipeStoryContainer" style="font-size:0.83rem;"></div>
+    </div>
+
+    <!-- Home Baby-Proofing Safety Checklist (v10) -->
+    <div class="card">
+      <div class="card-title">
+        <span data-i18n="safetyCheckTitle">🛡️ အိမ်တွင်း ကလေးဘေးကင်းလုံခြုံရေး စစ်ဆေးမှု</span>
+        <span class="badge badge-success" id="safetyScoreBadge">0/8</span>
+      </div>
+      <div id="safetyChecklistContainer"></div>
+    </div>
+  
+    
+
+    <!-- Early Red-Flag & Speech/Autism M-CHAT Screening Checklist (v19.4.5) -->
+    <!-- Toddler Potty Training Tracker (Auto-shown at 18+ months) -->
+    <div id="ageGatePottyCard" style="display:none;">
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card-title">
+        <span>🚽 အိမ်သာတက် လေ့ကျင့်မှု မှတ်တမ်း (Potty Training & Stars)</span>
+        <span class="badge badge-info" id="pottyStarsBadge">⭐ 0 ကြယ်</span>
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <button type="button" class="btn-sm" style="background:var(--success); color:white; flex:1; padding:8px;" onclick="logPottyEvent('success')">⭐ အိမ်သာတက် အောင်မြင် (+1 ကြယ်)</button>
+        <button type="button" class="btn-sm" style="background:var(--warning); color:white; flex:1; padding:8px;" onclick="logPottyEvent('accident')">💧 မတော်တဆ စိုသွား</button>
+      </div>
+      <div id="pottyLogList" style="max-height:130px; overflow-y:auto; font-size:0.78rem;"></div>
+    </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧩 ဖွံ့ဖြိုးမှု & စကားပြော စောင့်ကြည့်စစ်ဆေးစက် (Early Screening)</div>
+      <div id="earlyScreeningList" style="font-size:0.8rem;"></div>
+    </div>
+
+    
+  </section>
+
+  <!-- TAB 5: HEALTH, MOM CARE, EMERGENCY DIRECTORY, DOCTOR VISITS & JAUNDICE -->
+  <section id="tab-health" class="tab-section">
+    <!-- Quick Newborn & Postpartum Care Encyclopedia (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--secondary);">
+      <div class="card-title">📖 မွေးကင်းစ & မီးဖွားပြီးစ ပြုစုစောင့်ရှောက်မှု အနှစ်ချုပ်လမ်းညွှန်</div>
+      <div style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;">
+        <button type="button" class="btn-sm" id="cgBtn_jaundice" style="background:var(--secondary); color:white;" onclick="renderCareGuideTopic('jaundice')">🟡 အသားဝါခြင်း</button>
+        <button type="button" class="btn-sm" id="cgBtn_cord" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('cord')">🩹 ချက်ကြိုးထိန်းသိမ်းမှု</button>
+        <button type="button" class="btn-sm" id="cgBtn_colic" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('colic')">😢 လေနာ/ငိုခြင်း</button>
+        <button type="button" class="btn-sm" id="cgBtn_postpartum" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('postpartum')">🌸 မီးနေသည်စောင့်ရှောက်မှု</button>
+        <button type="button" class="btn-sm" id="cgBtn_momdanger" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('momdanger')">🩸 မိခင်အရေးပေါ်လက္ခဏာ</button>
+        <button type="button" class="btn-sm" id="cgBtn_danger" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('danger')">🚨 အရေးပေါ်လက္ခဏာ</button>
+        <button type="button" class="btn-sm" id="cgBtn_poop" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('poop')">💩 ဝမ်းအရောင်ဇယား</button>
+        <button type="button" class="btn-sm" id="cgBtn_fontanelle" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('fontanelle')">👶 ငယ်ထိပ် & ခေါင်းပုံစံ</button>
+        <button type="button" class="btn-sm" id="cgBtn_recipes" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('recipes')">🥣 ဖြည့်စွက်စာ ချက်နည်း</button>
+        <button type="button" class="btn-sm" id="cgBtn_choking" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('choking')">🚑 နို့သီး/အစာနင် ရှေးဦးသူနာပြု</button>
+        <button type="button" class="btn-sm" id="cgBtn_weather" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('weather')">🌤️ ရာသီအလိုက် အဝတ်ဝတ်နည်း</button>
+        <button type="button" class="btn-sm" id="cgBtn_skin" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('skin')">🧴 အရေပြား & ဒိုက်ပါလောင်</button>
+        <button type="button" class="btn-sm" id="cgBtn_ors" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('ors')">💧 ဓာတ်ဆားဖျော်နည်း (ORS)</button>
+        <button type="button" class="btn-sm" id="cgBtn_safety" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('safety')">🏠 အိမ်တွင်းလုံခြုံရေး</button>
+        <button type="button" class="btn-sm" id="cgBtn_latch" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('latch')">🤱 နို့ထွက်ကောင်း & Latch</button>
+        <button type="button" class="btn-sm" id="cgBtn_tantrum" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('tantrum')">😤 ဂျီကျငိုယို ကိုင်တွယ်နည်း</button>
+        <button type="button" class="btn-sm" id="cgBtn_dental" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('dental')">🪥 သွားတိုက် & သွားပိုးကာကွယ်</button>
+        <button type="button" class="btn-sm" id="cgBtn_burns" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('burns')">🩹 ထိခိုက်ဒဏ်ရာ & အပူလောင်</button>
+        <button type="button" class="btn-sm" id="cgBtn_avoid1y" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('avoid1y')">🍯 ၁ နှစ်အောက် မကျွေးရန်</button>
+        <button type="button" class="btn-sm" id="cgBtn_fp" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('fp')">🌸 မီးဖွားပြီး သားဆက်ခြား</button>
+        <button type="button" class="btn-sm" id="cgBtn_aircon" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('aircon')">❄️ Aircon & ပန်ကာ သုံးနည်း</button>
+        <button type="button" class="btn-sm" id="cgBtn_medsafe" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('medsafe')">💊 ဆေးတိုက်နည်း အမှန်</button>
+        <button type="button" class="btn-sm" id="cgBtn_weaning" style="background:var(--bg); color:var(--text); border:1px solid var(--border);" onclick="renderCareGuideTopic('weaning')">🍼 မိခင်နို့ဖြတ်နည်း</button>
+      </div>
+      <div id="careGuideTopicBox" style="font-size:0.82rem; line-height:1.55;"></div>
+    </div>
+
+    <!-- Medication Cooldown Timer Banner -->
+    <div id="medCooldownBanner"></div>
+
+    <!-- Mom Care & Postpartum Check-in -->
+    <div class="card" style="border-color:#fbcfe8;">
+      <div class="card-title" style="color:#be185d;">🌸 မိခင်ကျန်းမာရေးနှင့် စိတ်ပိုင်းဆိုင်ရာ စောင့်ရှောက်မှု (Mom Care)</div>
+      <div class="mom-water-bar">
+        <div>
+          <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">💧 မေမေ့ ဒီနေ့ ရေသောက်နှုန်း (နို့ထွက်ကောင်းစေရန်)</div>
+          <div style="font-size:1.1rem; font-weight:700; color:#be185d;" id="momWaterCountDisplay">0 / 8 ခွက်</div>
+        </div>
+        <button class="btn-sm" style="background:#ec4899; padding:8px 12px;" onclick="addMomWaterGlass()">+ ၁ ခွက်သောက်ပြီ</button>
+      </div>
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="form-group">
+          <label>ဒီနေ့ စိတ်ခံစားမှု (Mood)</label>
+          <select id="momMood" class="form-control">
+            <option value="😊 စိတ်ကြည်လင်လန်းဆန်း">😊 စိတ်ကြည်လင်လန်းဆန်း</option>
+            <option value="😴 အိပ်ရေးပျက် / ပင်ပန်း">😴 အိပ်ရေးပျက် / ပင်ပန်း</option>
+            <option value="😟 စိတ်ပူပန် / စိတ်ဖိစီး">😟 စိတ်ပူပန် / စိတ်ဖိစီး</option>
+            <option value="😢 ဝမ်းနည်းအားငယ် (Baby Blues)">😢 ဝမ်းနည်းအားငယ် (Baby Blues)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>မိခင်မှတ်ချက် / သောက်ဆေး</label>
+          <input type="text" id="momNote" placeholder="ဥပမာ - သံဓာတ်အားဆေးသောက်ပြီး" class="form-control" />
+        </div>
+      </div>
+      <button class="btn" style="background:#db2777;" onclick="saveMomCheckin()">🌸 မိခင်မှတ်တမ်း သိမ်းမည်</button>
+      <div id="momCheckinList" style="margin-top:10px;"></div>
+    </div>
+
+        <!-- EPDS Postpartum Depression 10-Question Screener (v19.4.5) -->
+    <div class="card" style="border-left:4px solid #ec4899;">
+      <div class="card-title" style="color:#be185d;">🧠 မီးဖွားပြီး မိခင် စိတ်ကျန်းမာရေး စစ်ဆေးလွှာ (EPDS 10-Item Screener)</div>
+<div class="med-disclaimer">⚕️ ဤစစ်ဆေးစာရင်းသည် စစ်ထုတ်ခြင်းသာ ဖြစ်ပြီး ရောဂါရှာဖွေခြင်း မဟုတ်ပါ။ စိတ်ဓာတ်ကျနေလျှင် ကျွမ်းကျင်သူနှင့် တွေ့ပါ။ ကိုယ့်ကိုယ်ကို ထိခိုက်လိုသော အတွေး ရှိလျှင် ချက်ချင်း အနီးဆုံး ဆေးရုံ သို့မဟုတ် ယုံကြည်ရသူကို ဆက်သွယ်ပါ။</div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">လွန်ခဲ့သော ၇ ရက်အတွင်း မေမေ၏ စိတ်ခံစားမှု အခြေအနေကို ရွေးချယ်စစ်ဆေးပါ (0–30 မှတ်)-</p>
+      <div id="epdsQuestionsBox" style="display:flex; flex-direction:column; gap:8px; font-size:0.8rem;"></div>
+      <button type="button" class="btn" style="background:#be185d; margin-top:10px; width:100%;" onclick="evaluateEPDSScore()">📊 မီးတွင်းစိတ်ကျန်းမာရေး ရမှတ် စစ်ဆေးမည်</button>
+      <div id="epdsResultBox" style="margin-top:8px; font-size:0.82rem;"></div>
+    </div>
+
+    <!-- Emergency Hospital & Family Doctor Directory -->
+    <div class="card">
+      <div class="card-title">🚑 အရေးပေါ် ဆေးရုံနှင့် မိသားစုဆရာဝန် ဖုန်းနံပါတ်များ</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ဆရာဝန် / ဆေးရုံအမည်</label>
+          <input type="text" id="emgName" placeholder="ဥပမာ - မိသားစုဆရာဝန် ဒေါက်တာ..." class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ဖုန်းနံပါတ်</label>
+          <input type="tel" id="emgPhone" placeholder="ဥပမာ - 09..." class="form-control" />
+        </div>
+      </div>
+      <button class="btn btn-outline" style="margin-bottom:10px;" onclick="addEmergencyContact()">+ ဖုန်းနံပါတ် အသစ်ထည့်မည်</button>
+      <div id="emergencyContactList"></div>
+      <hr style="border:none; border-top:1px dashed var(--border); margin:12px 0;" />
+      <div style="font-weight:700; font-size:0.86rem; color:var(--primary); margin-bottom:8px;">🩺 မိသားစု OG & ကလေးအထူးကု ဆေးခန်းလိပ်စာစာအုပ်</div>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>ဆရာဝန် / ဆေးခန်းအမည်</label>
+          <input type="text" id="docDirName" placeholder="ဒေါက်တာ..." class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ဖုန်းနံပါတ်</label>
+          <input type="tel" id="docDirPhone" placeholder="09-xxxxxxx" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>လိပ်စာ / ရက်ချိန်းမှတ်ချက်</label>
+          <input type="text" id="docDirNote" placeholder="ဗဟိုစည် / တနင်္လာ ညနေ" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--primary); width:100%; padding:8px;" onclick="addDoctorDirectoryEntry()">+ ဆေးခန်းလိပ်စာ ထည့်မည်</button>
+      <div id="doctorDirectoryList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Doctor Visit & Follow-up Tracker -->
+    <div class="card">
+      <div class="card-title">🩺 ဆေးခန်းပြသမှုနှင့် နောက်တစ်ကြိမ် ရက်ချိန်းမှတ်တမ်း</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ဆေးခန်းပြသည့် ရက်စွဲ</label>
+          <input type="date" id="docDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ဆရာဝန် / ဆေးခန်းအမည်</label>
+          <input type="text" id="docName" placeholder="ဥပမာ - ဒေါက်တာဦးကျော် (ကလေးအထူးကု)" class="form-control" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ရောဂါ / ဆရာဝန်မှတ်ချက်</label>
+          <input type="text" id="docDiag" placeholder="ဥပမာ - အအေးမိလည်ချောင်းနာ" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ပြန်ပြရမည့် ရက်ချိန်း (Follow-up)</label>
+          <input type="date" id="docFollowup" class="form-control" />
+        </div>
+      </div>
+      <button class="btn" onclick="addDoctorVisit()">ဆေးခန်းမှတ်တမ်း သိမ်းမည်</button>
+      <div id="doctorVisitList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Weight-Based Fever Medicine Safe Dose Calculator (v11.0) -->
+    <div class="card">
+      <div class="card-title" data-i18n="doseCalcTitle">⚖️ ကိုယ်အလေးချိန်အလိုက် အဖျားပျောက်ဆေး ပမာဏ တွက်ချက်စက်</div>
+<div class="med-disclaimer">⚕️ ဆေးပမာဏကို ဆေးဗူးပေါ်ရှိ label နှင့် ဆရာဝန်/ဆေးဝါးကျွမ်းကျင်သူ၏ ညွှန်ကြားချက်ဖြင့် အတည်ပြုပြီးမှ တိုက်ပါ။ အသက် ၃ လအောက် ကလေး အဖျားရှိလျှင် ဆေးမတိုက်မီ ဆရာဝန်ကို ချက်ချင်းပြပါ။</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label data-i18n="lblChildWeightKg">ကလေး ကိုယ်အလေးချိန် (kg)</label>
+          <input type="number" id="doseWeightKg" step="0.1" placeholder="ဥပမာ - 8.5" class="form-control" oninput="calculateSafeMedDose()" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblMedForm">ဆေးအမျိုးအစား (Paracetamol)</label>
+          <select id="doseMedType" class="form-control" onchange="calculateSafeMedDose()">
+            <option value="120">Paracetamol Syrup (120 mg / 5 ml)</option>
+            <option value="250">Paracetamol Forte (250 mg / 5 ml)</option>
+            <option value="100">Paracetamol Drops (100 mg / 1 ml)</option>
+          </select>
+        </div>
+      </div>
+      <div id="safeDoseResultBox" class="alert-green" style="font-size:0.82rem;"></div>
+    </div>
+
+    <!-- WHO ORS Dehydration Rehydration Calculator (v19.4.5) -->
+    <div class="card">
+      <div class="card-title">💧 ဝမ်းလျှော/ရေဓာတ်ခန်းခြောက်မှု ORS ဓာတ်ဆားရည် တွက်စက် (WHO Plan A/B/C)</div>
+<div class="med-disclaimer">⚕️ ORS ကို packet ပေါ်ညွှန်ကြားချက်အတိုင်း ရောစပ်ပါ။ အဖန်ဖန်အော့အန်၊ ဝမ်းထဲသွေးပါ၊ ဆီးမသွား၊ အိပ်ငိုက်ပြီး မျက်စိချိုင့်ဝင်လျှင် ချက်ချင်း ဆေးရုံသွားပါ။ ဤတွက်ချက်ချက်သည် ဆရာဝန်ညွှန်ကြားချက်ကို အစားထိုးခြင်း မဟုတ်ပါ။</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ကလေးကိုယ်အလေးချိန် (kg)</label>
+          <input type="number" id="orsWeightKg" step="0.1" placeholder="ဥပမာ - 8.5" class="form-control" oninput="calculateORSDose()" />
+        </div>
+        <div class="form-group">
+          <label>ရေဓာတ်ခန်းခြောက်မှု အခြေအနေ</label>
+          <select id="orsSeverity" class="form-control" onchange="calculateORSDose()">
+            <option value="planA">ဝမ်းသွားသော်လည်း လန်းဆန်းသည် (WHO Plan A)</option>
+            <option value="planB">နှုတ်ခမ်းခြောက်/ရေငတ်/ဂျီကျသည် (WHO Plan B - Mild/Mod)</option>
+            <option value="planC">မျက်တွင်းချိုင့်/နုံးခွေ/ရေမသောက်နိုင် (အရေးပေါ် Plan C)</option>
+          </select>
+        </div>
+      </div>
+      <div id="orsResultBox" style="background:var(--bg); padding:10px; border-radius:8px; font-size:0.82rem; border:1px solid var(--border); line-height:1.5;">
+        ကိုယ်အလေးချိန် ထည့်သွင်းပါက WHO စံနှုန်း ORS ဓာတ်ဆားရည် တိုက်ရမည့် ပမာဏကို တွက်ချက်ပေးပါမည်။
+      </div>
+    </div>
+
+        <!-- WHO Pneumonia 60s Respiratory Rate Breath Counter (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--danger);">
+      <div class="card-title">🫁 ကလေး အသက်ရှူနှုန်း တိုင်းတာစက် (WHO Pneumonia 60s Breath Counter)</div>
+<div class="med-disclaimer">⚕️ ဤအချက်အလက်သည် အထွေထွေ လမ်းညွှန်သာ ဖြစ်ပြီး ဆရာဝန်၏ စစ်ဆေးကုသမှုကို အစားထိုးခြင်း မဟုတ်ပါ။ ကလေး အဖျားမြင့်၊ အသက်ရှူကြပ်၊ အိပ်ငိုက်ပြီး မနိုးတော့ဘဲ ဖြစ်လျှင် ဆေးခန်း/ဆေးရုံသို့ ချက်ချင်းသွားပါ။</div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">ကလေး အေးဆေးငြိမ်သက်နေချိန် ၆၀ စက္ကန့်အတွင်း ရင်ဘတ်ကြွတက်သည့် အကြိမ်တိုင်း ခလုတ်နှိပ်ပါ (အဆုတ်ရောင် လက္ခဏာ စစ်ဆေးရန်)-</p>
+      <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg); padding:10px 12px; border-radius:10px; border:1px solid var(--border); margin-bottom:8px;">
+        <div>
+          <div style="font-size:0.74rem; color:var(--muted);">ကျန်ရှိချိန် (စက္ကန့်)</div>
+          <div id="breathTimerDisplay" style="font-size:1.35rem; font-weight:800; color:var(--primary);">60s</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:0.74rem; color:var(--muted);">အသက်ရှူကြိမ်ရေ</div>
+          <div id="breathCountDisplay" style="font-size:1.45rem; font-weight:800; color:var(--danger);">0 ကြိမ်</div>
+        </div>
+        <button type="button" class="btn-sm" style="background:var(--secondary); color:white; padding:8px 12px; font-weight:700;" onclick="resetBreathCounter()">🔄 ပြန်စမည်</button>
+      </div>
+      <button type="button" id="breathTapBtn" class="btn" style="width:100%; padding:14px; font-size:1rem; font-weight:800; background:var(--primary);" onclick="tapBreathCounter()">👆 ရင်ဘတ်တစ်ခါကြွတိုင်း နှိပ်ပါ (+1 Breath)</button>
+      <div id="breathResultBox" style="margin-top:8px; font-size:0.82rem; line-height:1.5;"></div>
+    </div>
+
+    <!-- Micronutrient (Vitamin A, Deworming & Iron) Schedule Tracker (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--success);">
+      <div class="card-title">💊 ဗီတာမင် A ၊ သန်ချဆေး နှင့် သံဓာတ်အားဆေး ခြေရာခံစနစ်</div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">မြန်မာနိုင်ငံ ကျန်းမာရေးလမ်းညွှန်အရ အသက် ၆ လမှစ၍ ၆ လတစ်ကြိမ် ဗီတာမင် A နှင့် ၁ နှစ်ကျော်မှစ၍ သန်ချဆေး တိုက်ကျွေးမှုကို မှတ်သားပါ-</p>
+      <div class="grid-3">
+        <div class="form-group">
+          <label>ဆေးအမျိုးအစား</label>
+          <select id="microType" class="form-control">
+            <option value="Vitamin A (ဗီတာမင် A - ၆ လတစ်ကြိမ်)">Vitamin A (ဗီတာမင် A)</option>
+            <option value="Deworming (သန်ချဆေး - ၆ လတစ်ကြိမ်)">Deworming (သန်ချဆေး)</option>
+            <option value="Iron Drops (သံဓာတ်အားဖြည့်ဆေး)">Iron Drops (သံဓာတ်အားဆေး)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>တိုက်ကျွေးသည့် ရက်စွဲ</label>
+          <input type="date" id="microDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>မှတ်ချက် / ဆေးပမာဏ</label>
+          <input type="text" id="microNote" placeholder="ဥပမာ - 100,000 IU / Albendazole" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--success); color:white; width:100%; padding:8px; margin-bottom:8px;" onclick="addMicronutrientLog()">+ ဗီတာမင် / သန်ချဆေး မှတ်တမ်းသွင်းမည်</button>
+      <div id="micronutrientList"></div>
+    </div>
+
+    <!-- Room Temperature & Safe Dressing (TOG) Guide (v19.4.5) -->
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card-title">🌡️ အိပ်ခန်းအပူချိန်အလိုက် အဝတ်အစား & စောင် အကြံပြုစက် (TOG Guide)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>လက်ရှိ အခန်းအပူချိန် (°C)</label>
+          <select id="roomTempSelect" class="form-control" onchange="evaluateRoomTempDressing()">
+            <option value="18">16°C – 19°C (အေးမြသော အခန်း / Aircon အေး)</option>
+            <option value="21">20°C – 22°C (သင့်တင့်အေးမြသော အခန်း)</option>
+            <option value="24" selected>23°C – 25°C (ပုံမှန် Aircon အခန်းအပူချိန်)</option>
+            <option value="27">26°C – 28°C (နွေးသော ရာသီဥတု)</option>
+            <option value="30">29°C နှင့်အထက် (ပူအိုက်သော ရာသီဥတု)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>အိပ်စက်ပုံ အခြေအနေ</label>
+          <select id="sleepContextSelect" class="form-control" onchange="evaluateRoomTempDressing()">
+            <option value="aircon">Aircon / ပန်ကာ ဖွင့်ထားသည်</option>
+            <option value="natural">သဘာဝလေဝင်လေထွက်ဖြင့် အိပ်သည်</option>
+          </select>
+        </div>
+      </div>
+      <div id="roomTempDressingResult" class="alert-green" style="font-size:0.82rem; line-height:1.5;"></div>
+    </div>
+
+    <!-- Newborn Jaundice / Phototherapy Tracker (Enhanced) -->
+    <div class="card" style="border-left:4px solid #f59e0b;">
+      <div class="card-title">
+        <span>☀️ အသားဝါ စောင့်ကြည့်မှတ်တမ်း (Jaundice & Phototherapy)</span>
+        <span class="badge badge-warning" id="jaundiceDayBadge">ပထမ ၂ ပတ်</span>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>စစ်ဆေးသည့် ရက်စွဲ</label>
+          <input type="date" id="jDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>မျက်လုံး / အသားဝါမှု အခြေအနေ</label>
+          <select id="jLevel" class="form-control">
+            <option value="မရှိပါ (ပုံမှန်)">✅ အဝါရောင် မရှိပါ</option>
+            <option value="မျက်လုံး/မျက်နှာ အနည်းငယ်ဝါ">🟡 မျက်လုံး/မျက်နှာ အနည်းငယ်ဝါ</option>
+            <option value="ရင်ဘတ်/ဝမ်းဗိုက်ထိ ဝါလာ">🟠 ရင်ဘတ်/ဝမ်းဗိုက်ထိ ဝါလာ</option>
+            <option value="🚨 ခြေဖဝါး/လက်ဖဝါးထိ ဝါ (ဆေးရုံပြရန်)">🚨 ခြေ/လက်ဖဝါးထိ ဝါ (အရေးပေါ်)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Bilirubin တန်ဖိုး (mg/dL)</label>
+          <input type="number" step="0.1" min="0" max="40" id="jBilirubin" placeholder="ဥပမာ - 9.5" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>မီးပြချိန် / Phototherapy (နာရီ)</label>
+          <input type="number" step="0.5" min="0" max="24" id="jPhotoHours" placeholder="ဥပမာ - 6 (သို့) 0" class="form-control" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ဆရာဝန် မှတ်ချက် / မနက်နေရောင်ပြချိန်</label>
+        <input type="text" id="jNote" placeholder="ဥပမာ - မနက် ၈ နာရီ နေရောင် ၁၅ မိနစ်ပြ / နို့များများတိုက်" class="form-control" />
+      </div>
+      <button class="btn" onclick="addJaundiceLog()">အသားဝါ / မီးပြချိန် မှတ်တမ်းသိမ်းမည်</button>
+      <div id="jaundiceList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- Umbilical Cord Care Tracker -->
+    <div class="card" style="border-left:4px solid #10b981;">
+      <div class="card-title">
+        <span>🩹 ချက်ကြိုး ဂရုစိုက်မှု မှတ်တမ်း (Umbilical Cord Care)</span>
+        <span class="badge badge-success" id="cordStatusBadge">စောင့်ကြည့်ဆဲ</span>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ချက်ကြိုးကြွေသည့် ရက်စွဲ (ကြွေပြီးပါက)</label>
+          <input type="date" id="cordFallDate" class="form-control" onchange="saveCordFallDate()" />
+        </div>
+        <div class="form-group">
+          <label>ယနေ့ စစ်ဆေးမှု အခြေအနေ</label>
+          <select id="cordCheckStatus" class="form-control">
+            <option value="ခြောက်သွေ့သန့်ရှင်း (ပုံမှန်)">✅ ခြောက်သွေ့သန့်ရှင်း (ပုံမှန်)</option>
+            <option value="အနည်းငယ် စိုစွတ် / သွေးစအနည်းငယ်ထွက်">⚠️ စိုစွတ် / သွေးစအနည်းငယ်ထွက်</option>
+            <option value="🚨 နီရဲရောင်ရမ်း / အရည်ထွက် / အနံ့နံ">🚨 နီရဲရောင်ရမ်း / အရည်ထွက် (ဆရာဝန်ပြရန်)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>စစ်ဆေးသည့် ရက်စွဲ</label>
+          <input type="date" id="cordCheckDate" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>မှတ်ချက်</label>
+          <input type="text" id="cordNote" placeholder="ဥပမာ - ရေချိုးပြီး ခြောက်အောင်သုတ်ထား" class="form-control" />
+        </div>
+      </div>
+      <button class="btn" style="background:#059669;" onclick="addCordCareLog()">ချက်ကြိုး စစ်ဆေးမှု မှတ်တမ်းသိမ်းမည်</button>
+      <div id="cordCareSummaryBox" style="margin-top:8px;"></div>
+      <div id="cordCareList" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🤒 အဖျားတိုင်းနှင့် ဆေးတိုက်မှတ်တမ်း</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>အချိန်</label>
+          <input type="datetime-local" id="hTime" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ကိုယ်အပူချိန်</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" step="0.1" id="hTemp" placeholder="ဥပမာ - 38.0" class="form-control" style="flex:1;" />
+            <select id="hTempUnit" class="form-control" style="width:70px;">
+              <option value="C">°C</option>
+              <option value="F">°F</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>တိုက်ကျွေးသည့်ဆေးနှင့် ပမာဏ</label>
+          <input type="text" id="hMed" placeholder="ဥပမာ - Paracetamol 2.5 ml" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>နောက်တစ်ကြိမ် ဆေးတိုက်ချိန် (Cooldown)</label>
+          <select id="hCooldownHrs" class="form-control">
+            <option value="0">မသတ်မှတ်ပါ</option>
+            <option value="4" selected>၄ နာရီခြား (Paracetamol)</option>
+            <option value="6">၆ နာရီခြား</option>
+            <option value="8">၈ နာရီခြား (တစ်နေ့ ၃ ကြိမ်)</option>
+            <option value="12">၁၂ နာရီခြား (တစ်နေ့ ၂ ကြိမ်)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" onclick="addHealthLog()">ဆေးမှတ်တမ်း သိမ်းမည်</button>
+
+      <div class="dose-box">
+        <strong>💊 Paracetamol ပမာဏ အကြံပြုချက် (ကိုယ်အလေးချိန်အရ)</strong>
+        <p style="margin:6px 0 0; font-size:0.84rem;">
+          အသုံးများသော ပမာဏ: <strong>10–15 mg/kg</strong> တစ်ကြိမ် (၄–၆ နာရီခြား)။<br>
+          နောက်ဆုံး ကိုယ်အလေးချိန်အရ တွက်ချက်မှု: <span id="doseHint">ကိုယ်အလေးချိန် မှတ်တမ်းထည့်ပါ</span>
+        </p>
+        <p style="margin-top:6px; font-size:0.78rem; color:var(--muted);">⚠️ ဤသည် အကြံပြုချက်သာဖြစ်ပြီး ဆရာဝန်ညွှန်ကြားချက်ကို လိုက်နာပါ။</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📈 ကိုယ်အပူချိန် အတက်အကျ ဂရပ် (Fever Curve)</span>
+        <span class="badge badge-warning">°C / °F</span>
+      </div>
+      <canvas id="feverChart" width="400" height="165"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💊 အဖျားနှင့် ဆေးတိုက်မှတ်တမ်းများ</div>
+      <div id="healthList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" style="color:var(--danger);">🚨 အရေးပေါ် ဆေးရုံ/ဆေးခန်း ချက်ချင်းပြသင့်သည့် လက္ခဏာများ (Red Flags)</div>
+      <div class="alert-red"><strong>၁။ အသက် ၃ လအောက် ကလေး ဖျားခြင်း / ကိုယ်အေးစက်ခြင်း:</strong> ကိုယ်အပူချိန် ၃၈°C (100.4°F) နှင့်အထက် ရှိလျှင် (သို့) ၃၆.၅°C အောက် ကိုယ်အေးစက်နေလျှင် ချက်ချင်းပြပါ။</div>
+      <div class="alert-red"><strong>၂။ အသက်ရှူမမှန်ခြင်း:</strong> ရင်ဘတ်ချိုင့်ဝင်အောင် ရှူခြင်း၊ နံရိုးကြားချိုင့်ဝင်ခြင်း၊ အသက်ရှူမြန်ခြင်း (မွေးကင်းစ တစ်မိနစ် ၆၀ ကြိမ်အထက်)၊ နှုတ်ခမ်း/လျှာ ပြာနှမ်းခြင်း။</div>
+      <div class="alert-red"><strong>၃။ ရေဓာတ်ခန်းခြောက်ခြင်း:</strong> ၆ နာရီအတွင်း ဆီးလုံးဝမသွားခြင်း၊ ငိုသော်လည်း မျက်ရည်မထွက်ခြင်း၊ ငယ်ထိပ်ချိုင့်ဝင်ခြင်း၊ ပါးစပ်နှင့် လျှာခြောက်သွေ့ခြင်း။</div>
+      <div class="alert-red"><strong>၄။ အာရုံကြောဆိုင်ရာ လက္ခဏာ:</strong> တက်ခြင်း (Seizure)၊ အလွန်အမင်း မှိန်းလွန်း၍ နှိုးရခက်ခြင်း၊ ငယ်ထိပ်တင်းမာဖောင်းကြွခြင်း၊ မရပ်မနား အဆက်မပြတ် အန်ခြင်း။</div>
+      <div class="alert-red"><strong>၅။ အစာအိမ်နှင့် ဝမ်းဗိုက် အရေးပေါ်:</strong> အစိမ်းရောင် (သို့) သွေးပါသော အန်ဖတ်များ အန်ခြင်း၊ ဝမ်းထဲတွင် သွေး/ချွဲသွေးပါခြင်း၊ ဗိုက်အလွန်အမင်း ဖောင်းတင်းမာကျောနေခြင်း။</div>
+      <div class="alert-red"><strong>၆။ မွေးကင်းစ အသားဝါ အန္တရာယ်:</strong> မွေးပြီး ၂၄ နာရီအတွင်း ချက်ချင်း အသားဝါခြင်း (သို့) အဝါရောင်သည် ခြေဖဝါး/လက်ဖဝါးအထိ ရောက်ရှိပြီး နို့မစို့တော့ခြင်း။</div>
+      <div class="alert-red"><strong>၇။ ချက်ကြိုးနှင့် အရေပြား ပိုးဝင်ခြင်း:</strong> ချက်တိုင်တစ်ဝိုက် နီရဲရောင်ရမ်းပြည်ထွက်ခြင်း (သို့) ဖန်ခွက်ဖြင့် ဖိကြည့်သော်လည်း အရောင်မပျောက်သည့် အနီစက်/ခရမ်းစက်များ ထွက်ခြင်း။</div>
+      <div class="alert-red"><strong>၈။ အဆိပ်သင့်ခြင်းနှင့် ပြင်ပပစ္စည်း မျိုချမိခြင်း:</strong> ဓာတ်ခဲအသေး (Button Battery)၊ သံလိုက်၊ ဆေးဝါးများ သို့မဟုတ် အိမ်သုံးဓာတုဆေးရည်များ မျိုချမိခြင်း (လက္ခဏာ မပြသေးလျှင်ပင် ချက်ချင်းပြပါ)။</div>
+      <div class="alert-red"><strong>၉။ ဦးခေါင်းထိခိုက်ဒဏ်ရာ ရခြင်း:</strong> အမြင့်မှ ပြုတ်ကျပြီးနောက် သတိလစ်ခြင်း၊ ဆက်တိုက်အန်ခြင်း၊ မျက်စိသူငယ်အိမ် မညီခြင်း (သို့) နား/နှာခေါင်းမှ အရည်ကြည်/သွေး ထွက်ခြင်း။</div>
+      <div class="alert-red"><strong>၁၀။ ပြင်းထန်ဓာတ်မတည့်ခြင်း (Anaphylaxis):</strong> ခန္ဓာကိုယ် တစ်ခုလုံး ယားယံနီမြန်းခြင်း၊ မျက်နှာ/နှုတ်ခမ်း/မျက်ခွံ ရောင်အမ်းခြင်းနှင့် အသက်ရှူကျပ်ခြင်း။</div>
+    </div>
+
+    <!-- Offline AI Symptom Checker & Baby Poop Color Guide (v10) -->
+    <div class="card">
+      <div class="card-title" data-i18n="symptomCheckerTitle">🩺 လက္ခဏာ အမြန်စစ်ဆေးလမ်းညွှန် (Symptom & Poop Color Guide)</div>
+<div class="med-disclaimer">⚕️ ဤအချက်အလက်သည် အထွေထွေ လမ်းညွှန်သာ ဖြစ်ပြီး ဆရာဝန်၏ စစ်ဆေးကုသမှုကို အစားထိုးခြင်း မဟုတ်ပါ။ ကလေး အဖျားမြင့်၊ အသက်ရှူကြပ်၊ အိပ်ငိုက်ပြီး မနိုးတော့ဘဲ ဖြစ်လျှင် ဆေးခန်း/ဆေးရုံသို့ ချက်ချင်းသွားပါ။</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>လက်ရှိ ဖြစ်ပေါ်နေသည့် လက္ခဏာ</label>
+          <select id="sympType" class="form-control" onchange="evaluateSymptomGuide()">
+            <option value="fever">🌡️ ကိုယ်ပူခြင်း (Fever)</option>
+            <option value="diarrhea">💧 ဝမ်းလျှောခြင်း (Diarrhea)</option>
+            <option value="cough">😮‍💨 ချောင်းဆိုး / နှာစေးခြင်း</option>
+            <option value="vomit">🤮 အန်ခြင်း (Vomiting)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>ကလေးအခြေအနေ</label>
+          <select id="sympSeverity" class="form-control" onchange="evaluateSymptomGuide()">
+            <option value="mild">နို့စို့နိုင် / လန်းဆန်းနေဆဲ (Mild)</option>
+            <option value="moderate">နည်းနည်းမှိန်း / အစားနည်း (Moderate)</option>
+            <option value="severe">အသက်ရှူမြန် / ဆီးနည်း / မှိန်းလွန်း (Severe)</option>
+          </select>
+        </div>
+      </div>
+      <div id="symptomAdviceBox" class="alert-green" style="margin-bottom:10px;"></div>
+
+      <div style="font-weight:700; font-size:0.84rem; margin-bottom:6px;">💩 ကလေးဝမ်းအရောင် စစ်ဆေးလမ်းညွှန် (နှိပ်ကြည့်ပါ)-</div>
+      <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; text-align:center;">
+        <button type="button" class="btn-sm" style="background:#eab308; color:#1e293b; font-weight:700;" onclick="showPoopGuide('yellow')">အဝါရောင်</button>
+        <button type="button" class="btn-sm" style="background:#16a34a; color:white; font-weight:700;" onclick="showPoopGuide('green')">အစိမ်းရောင်</button>
+        <button type="button" class="btn-sm" style="background:#1e293b; color:white; font-weight:700;" onclick="showPoopGuide('black')">အနက်ရောင်</button>
+        <button type="button" class="btn-sm" style="background:#e2e8f0; color:#1e293b; font-weight:700;" onclick="showPoopGuide('pale')">အဖြူဖျော့</button>
+        <button type="button" class="btn-sm" style="background:#dc2626; color:white; font-weight:700;" onclick="showPoopGuide('red')">အနီ/သွေး</button>
+      </div>
+      <div id="poopColorAdviceBox" style="margin-top:8px; font-size:0.82rem;"></div>
+    </div>
+
+    <!-- Native Android Feed & Medicine Alarm Scheduler (v14.0) -->
+    <div class="card">
+      <div class="card-title" data-i18n="alarmSchedTitle">⏰ နို့တိုက်ချိန် & ဆေးတိုက်ချိန် အသံမြည် သတိပေးစက် (Native Alarm)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label data-i18n="lblAlarmTitle">သတိပေးမည့် အကြောင်းအရာ</label>
+          <input type="text" id="customAlarmTitle" placeholder="ဥပမာ - နို့တိုက်ရန် / ပိုးသတ်ဆေးတိုက်ရန်" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblAlarmDelay">နောက်ထပ် ဘယ်နှစ်မိနစ်/နာရီကြာလျှင်</label>
+          <select id="customAlarmMinutes" class="form-control">
+            <option value="30">၃၀ မိနစ်ကြာလျှင် (30 mins)</option>
+            <option value="60">၁ နာရီကြာလျှင် (1 hour)</option>
+            <option value="120">၂ နာရီကြာလျှင် (2 hours)</option>
+            <option value="180" selected>၃ နာရီကြာလျှင် (3 hours)</option>
+            <option value="240">၄ နာရီကြာလျှင် (4 hours)</option>
+            <option value="360">၆ နာရီကြာလျှင် (6 hours)</option>
+            <option value="480">၈ နာရီကြာလျှင် (8 hours)</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:0.82rem;">
+        <input type="checkbox" id="alarmRepeatCheck" checked style="width:16px; height:16px;" />
+        <label for="alarmRepeatCheck" style="margin:0; cursor:pointer;">🔁 အချိန်ပြည့်တိုင်း အလိုအလျောက် ထပ်ခါတလဲလဲ သတိပေးမည် (Repeating + Done/Snooze)</label>
+      </div>
+      <div class="form-group" style="margin-bottom:8px;">
+        <label data-i18n="lblNotifTone">🎵 သတိပေးချက် အသံရွေးချယ်ရန် (Notification Sound)</label>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="alarmToneSelect" class="form-control" onchange="setNotificationSoundPref(this.value)">
+            <option value="lullaby">🎵 ချော့သိပ်သံစဉ် (Gentle Lullaby)</option>
+            <option value="chime">✨ ကြည်လင်ခေါင်းလောင်းသံ (Soft Chime)</option>
+            <option value="bell">🔔 နှိုးစက်ခေါင်းလောင်းသံ (Clear Bell)</option>
+            <option value="marimba">🎶 မာရင်ဘာ ဂီတသံ (Sweet Marimba)</option>
+            <option value="custom">📂 ကိုယ်ပိုင် အသံဖိုင် ရွေးမည် (Custom Audio)</option>
+            <option value="silent">🔇 အသံပိတ် / တုန်ခါမှုသာ (Silent / Vibrate)</option>
+          </select>
+          <button type="button" class="btn-sm" style="background:var(--secondary); color:white; white-space:nowrap; padding:8px 10px;" onclick="previewNotificationSound()">▶️ နားထောင်</button>
+        </div>
+        <div id="customTonePickerRow" style="display:none; margin-top:6px; align-items:center; gap:6px;">
+          <input type="file" id="customToneFileInput" accept="audio/*" style="display:none;" onchange="handleCustomNotificationAudioUpload(event)" />
+          <button type="button" class="btn-sm btn-outline" style="flex:1;" onclick="document.getElementById('customToneFileInput').click()">📁 ဖုန်းထဲမှ အသံဖိုင် (MP3/WAV/OGG) ရွေးမည်</button>
+          <span id="customToneFileName" style="font-size:0.74rem; color:var(--primary); font-weight:600;"></span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn" style="background:var(--primary);" onclick="scheduleCustomFeedMedAlarm()" data-i18n="btnSetAlarm">🔔 သတိပေးချက် ချိန်ထားမည်</button>
+        <button type="button" class="btn btn-outline" onclick="requestNativeNotificationPerm()" data-i18n="btnTestAlarm">🔊 အသံစမ်းသပ်မည်</button>
+      </div>
+      <div id="scheduledAlarmsList" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Antibiotic 5-7 Day Course Tracker (v10) -->
+    <div class="card">
+      <div class="card-title">💊 ပဋိဇီဝဆေး သောက်သုံးမှု မှတ်တမ်း</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ဆေးအမည်</label>
+          <input type="text" id="abxName" placeholder="ဥပမာ - Amoxicillin" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>သောက်ရမည့် ရက်ပေါင်း</label>
+          <select id="abxDays" class="form-control">
+            <option value="5">၅ ရက် သင်တန်း (5 Days)</option>
+            <option value="7">၇ ရက် သင်တန်း (7 Days)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-outline" style="padding:8px;" onclick="startAntibioticCourse()">+ ဆေးသောက်သုံးမှု အသစ်စတင်မည်</button>
+      <div id="abxCourseContainer" style="margin-top:10px;"></div>
+    </div>
+  
+    <!-- Prescription & Ultrasound Photo Vault (v19.4.5) -->
+    <div class="card">
+      <div class="card-title">🗂️ ဆေးစာရွက် & Ultrasound မှတ်တမ်း သိမ်းဆည်းခန်း (Medical Vault)</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>စာရွက်အမည် / ဆေးခန်း</label>
+          <input type="text" id="mvTitle" placeholder="ဥပမာ - ၂၀ ပတ် Ultrasound / သွေးစစ်အဖြေ" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label>ရက်စွဲ</label>
+          <input type="date" id="mvDate" class="form-control" />
+        </div>
+      </div>
+      <input type="file" id="mvFileInput" accept="image/*" style="display:none;" onchange="handleMedicalVaultUpload(event)" />
+      <button type="button" class="btn btn-sm" style="background:var(--secondary); width:100%; padding:8px;" onclick="document.getElementById('mvFileInput').click()">📸 ဆေးစာရွက် ဓာတ်ပုံရိုက်/ရွေး သိမ်းမည်</button>
+      <div id="medicalVaultList" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-top:8px;"></div>
+    </div>
+
+
+  
+    <!-- Instant Food & Symptom Safety Lookup (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--primary);">
+      <div class="card-title">🔎 အစားအစာ & လက္ခဏာ ဘေးကင်းမှု အမြန်ရှာဖွေစက်</div>
+<div class="med-disclaimer">⚕️ ဤအချက်အလက်သည် အထွေထွေ လမ်းညွှန်သာ ဖြစ်ပြီး ဆရာဝန်၏ စစ်ဆေးကုသမှုကို အစားထိုးခြင်း မဟုတ်ပါ။ ကလေး အဖျားမြင့်၊ အသက်ရှူကြပ်၊ အိပ်ငိုက်ပြီး မနိုးတော့ဘဲ ဖြစ်လျှင် ဆေးခန်း/ဆေးရုံသို့ ချက်ချင်းသွားပါ။</div>
+      <input type="text" id="safetyLookupInput" placeholder="ဥပမာ - ပျားရည်၊ နာနတ်သီး၊ အဖျား၊ နွားနို့၊ ငယ်ထိပ်..." class="form-control" oninput="runSafetyLookup()" />
+      <div id="safetyLookupResults" style="margin-top:8px; font-size:0.8rem;"></div>
+    </div>
+
+    <!-- Toddler Tantrum & Sleep Regression Tracker (v18.    <!-- Dunstan Baby Cry Decoder & Parenting Myths vs Facts (v19.4.5) -->
+    <div class="card" style="border-left:4px solid var(--secondary);">
+      <div class="card-title">😭 ကလေးငိုသံ အဓိပ္ပာယ် ခွဲခြမ်းစစ်ဆေးလမ်းညွှန် (Dunstan Cry Decoder)</div>
+      <div class="form-group">
+        <label>ကလေးငိုသံနှင့် အမူအရာကို ရွေးချယ်ပါ-</label>
+        <select id="cryPatternSelect" class="form-control" onchange="decodeBabyCryPattern()">
+          <option value="neh">🍼 "Neh" (နဲ...) — လျှာကို အာခေါင်ကပ်၍ ငိုခြင်း / လက်စုပ်ခြင်း</option>
+          <option value="owh">😴 "Owh" (အိုး...) — သမ်းဝေရင်း မျက်လုံးပွတ်၍ ငိုခြင်း</option>
+          <option value="eh">💨 "Eh" (အဲ...) — ရင်ဘတ်ထဲ လေခံနေသလို တိုတိုပြတ်ပြတ် ငိုခြင်း</option>
+          <option value="eairh">😣 "Eairh" (အဲယား...) — ဒူးကွေးပြီး မျက်နှာနီရဲကာ ညှစ်ငိုခြင်း</option>
+          <option value="heh">🌡️ "Heh" (ဟဲ...) — ချွေးထွက်ခြင်း သို့မဟုတ် ဒိုက်ပါစို၍ ဂျီကျငိုခြင်း</option>
+        </select>
+      </div>
+      <div id="cryDecoderResult" class="alert-green" style="font-size:0.82rem; line-height:1.5;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💡 မြန်မာမိသားစု အယူအဆ အမှား / အမှန် လမ်းညွှန် (Myths vs Medical Facts)</div>
+      <div class="form-group">
+        <input type="text" id="mythSearchInput" placeholder="ရှာဖွေရန် (ဥပမာ - ရေတိုက်၊ ချက်ကြိုး၊ အဖျား၊ သွားဖုံး)..." class="form-control" oninput="renderParentingMyths()" />
+      </div>
+      <div id="parentingMythsList" style="display:flex; flex-direction:column; gap:8px; font-size:0.81rem;"></div>
+    </div>
+
+        
+
+    
+
+    
+  
+    <!-- Tantrum & Sleep Regression Tracker (Auto-shown at 18+ months) -->
+    <div id="ageGateTantrumCard" style="display:none;">
+    <div class="card">
+      <div class="card-title">😤 ကလေး ဂျီကျငိုယိုခြင်း & အိပ်ချိန်ပြောင်းလဲမှု မှတ်တမ်း</div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>ဖြစ်ပွားသည့် အကြောင်းရင်း</label>
+          <select id="tantrumTrigger" class="form-control">
+            <option value="အိပ်ချင် / ပင်ပန်းနေခြင်း">အိပ်ချင် / ပင်ပန်းနေခြင်း</option>
+            <option value="ဆာလောင်နေခြင်း">ဆာလောင်နေခြင်း</option>
+            <option value="လိုချင်တာ မရ၍ စိတ်ဆိုးခြင်း">လိုချင်တာ မရ၍ စိတ်ဆိုးခြင်း</option>
+            <option value="Sleep Regression (အိပ်ချိန်ပြောင်းလဲခြင်း)">Sleep Regression (အိပ်ချိန်ပြောင်းလဲခြင်း)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>မှတ်ချက် / ပြေလည်သွားသည့်နည်း</label>
+          <input type="text" id="tantrumNote" placeholder="ဥပမာ - ဖက်ထားပြီး အာရုံလွှဲပေးလိုက်သည်" class="form-control" />
+        </div>
+      </div>
+      <button type="button" class="btn btn-sm" style="background:var(--secondary); width:100%; padding:8px;" onclick="addTantrumLog()">+ မှတ်တမ်းသွင်းမည်</button>
+      <div id="tantrumLogList" style="margin-top:8px; font-size:0.78rem;"></div>
+    </div>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+  <nav class="bottom-nav no-print">
+  <button class="nav-item active" onclick="switchTab('daily', this)">
+    <span class="nav-icon">🍼</span><span data-i18n="navDaily">နေ့စဉ်မှတ်</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('vaccines', this)">
+    <span class="nav-icon">💉</span><span data-i18n="navVaccines">ကာကွယ်ဆေး</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('growth', this)">
+    <span class="nav-icon">📈</span><span data-i18n="navGrowth">ကြီးထွားမှု</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('milestones', this)">
+    <span class="nav-icon">🌟</span><span data-i18n="navMilestones">ဖွံ့ဖြိုးမှု</span>
+  </button>
+  <button class="nav-item" onclick="switchTab('health', this)">
+    <span class="nav-icon">🏥</span><span data-i18n="navHealth">ကျန်းမာရေး</span>
+  </button>
+</nav>
+
+<!-- Global Search Modal -->
+<div class="modal" id="searchModal">
+  <div class="modal-content" style="max-width:520px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:var(--primary);">🔍 မှတ်တမ်းအားလုံး ရှာဖွေရန်</h3>
+      <button class="btn-sm" style="background:var(--muted);" onclick="closeSearchModal()">✕</button>
+    </div>
+    <input type="text" id="globalSearchInput" class="form-control" placeholder="ဥပမာ - Paracetamol, ကြက်ဥ, အဖျား, နို့ဘူး..." oninput="runGlobalSearch()" />
+    <div id="globalSearchResults" style="margin-top:12px; max-height:55vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- Age-Based Care Guide Modal -->
+<div class="modal" id="guideModal">
+  <div class="modal-content" style="max-width:540px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:var(--primary);">📚 အသက်အလိုက် ပြုစုစောင့်ရှောက်မှု လမ်းညွှန်</h3>
+      <button class="btn-sm" style="background:var(--muted);" onclick="closeGuideModal()">✕</button>
+    </div>
+    <div id="ageGuideContent" style="max-height:65vh; overflow-y:auto; font-size:0.86rem;"></div>
+  </div>
+</div>
+
+<!-- Child Profile Modal (with Photo Picker) -->
+<div class="modal" id="childModal">
+  <div class="modal-content">
+    <h3 id="modalTitle" style="margin-bottom:12px; color:var(--primary);">👶 ကလေးကိုယ်ရေးအချက်အလက်</h3>
+    <input type="hidden" id="editChildId" />
+
+    <div class="photo-picker-box">
+      <img id="cPhotoPreview" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" style="display:none;" />
+      <div id="cPhotoPlaceholder" class="photo-placeholder">👶</div>
+      <div>
+        <button type="button" class="btn btn-outline" style="padding:7px 12px; font-size:0.84rem;" onclick="document.getElementById('cPhotoInput').click()">📷 ဓာတ်ပုံရွေးမည်</button>
+        <button type="button" id="btnRemovePhoto" class="btn btn-secondary" style="padding:7px 10px; font-size:0.84rem; display:none; margin-top:5px;" onclick="removeChildPhoto()">ပုံဖယ်ရှားမည်</button>
+        <input type="file" id="cPhotoInput" accept="image/*" style="display:none;" onchange="handleChildPhoto(event)" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>ကလေးအမည် *</label>
+      <input type="text" id="cName" placeholder="ဥပမာ - မောင်သုတ" class="form-control" />
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>မွေးသက္ကရာဇ် *</label>
+        <input type="date" id="cDob" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>ကျား / မ</label>
+        <select id="cGender" class="form-control">
+          <option value="boy">သားယောက်ျားလေး</option>
+          <option value="girl">သမီးမိန်းကလေး</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>သွေးအမျိုးအစား</label>
+        <select id="cBlood" class="form-control">
+          <option value="မသိရသေး">မသိရသေး</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>မွေးစ ကိုယ်အလေးချိန် (kg)</label>
+        <input type="number" step="0.01" id="cBirthWeight" placeholder="ဥပမာ - 3.2" class="form-control" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>မွေးတုန်းက ကိုယ်ဝန်သက်တမ်း (ပတ်)</label>
+        <input type="number" min="22" max="44" id="cGestWeeks" placeholder="ဥပမာ - 39" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>မွေးဖွားပုံ</label>
+        <select id="cDeliveryMode" class="form-control">
+          <option value="သာမန် (Normal)">သာမန်မွေး (Normal)</option>
+          <option value="ခွဲစိတ် (C-Section)">ခွဲစိတ်မွေး (C-Section)</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>မွေးဖွားခဲ့သည့် ဆေးရုံနာမည်</label>
+        <input type="text" id="cHospitalName" placeholder="ဥပမာ - ဗဟိုအမျိုးသမီးဆေးရုံ" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>ကလေးကျန်းမာရေးကတ် နံပါတ်</label>
+        <input type="text" id="cHealthCardNo" placeholder="ဥပမာ - HC-2027-001" class="form-control" />
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>ကလေးဆရာဝန် နာမည်</label>
+        <input type="text" id="cPediatricianName" placeholder="ဥပမာ - ဒေါက်တာ..." class="form-control" />
+      </div>
+      <div class="form-group">
+        <label>ကလေးဆရာဝန် ဖုန်းနံပါတ်</label>
+        <input type="tel" id="cPediatricianPhone" placeholder="ဥပမာ - 09xxxxxxxxx" class="form-control" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>ဓာတ်မတည့်မှုများ</label>
+      <input type="text" id="cAllergy" placeholder="မရှိပါ / နို့မှုန့်၊ ပဋိဇီဝဆေး စသဖြင့်" class="form-control" />
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="saveChild()">သိမ်းမည်</button>
+      <button class="btn btn-secondary" onclick="closeChildModal()">ပိတ်မည်</button>
+    </div>
+    <button id="deleteChildBtn" class="btn btn-danger" style="margin-top:10px; display:none;" onclick="deleteCurrentChild()">ဤကလေး ဖျက်မည်</button>
+  </div>
+</div>
+
+<!-- Unified Doctor Report & Clinical Summary Modal -->
+<div class="modal" id="reportModal">
+  <div class="modal-content" style="max-width:560px; max-height:90vh; overflow-y:auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; position:sticky; top:0; background:var(--card); padding-bottom:8px; border-bottom:1px solid var(--border); z-index:5;">
+      <h3 style="color:var(--primary); margin:0;">📄 ဆရာဝန်ပြသရန် အစီရင်ခံစာ</h3>
+      <button type="button" class="btn-sm" style="background:var(--muted); color:white; font-weight:700; padding:5px 10px;" onclick="closeReportModal()" title="ပိတ်မည်">✕</button>
+    </div>
+    <div class="unit-toggle" style="margin-bottom:10px;">
+      <button type="button" id="repMode7Btn" class="active" onclick="switchUnifiedReportDays(7)">📅 7 ရက်စာ ကျန်းမာရေးချုပ်</button>
+      <button type="button" id="repMode30Btn" onclick="switchUnifiedReportDays(30)">📊 30 ရက်စာ ကျန်းမာရေးချုပ်</button>
+    </div>
+    <div id="reportPreviewContent" class="report-preview-box" style="max-height:60vh; overflow-y:auto;"></div>
+    <div style="margin-top:12px;">
+      <button type="button" class="btn" style="width:100%; background:#0284c7; color:white; font-weight:700; padding:11px;" onclick="saveReportScreenshotToGallery()">📸 Screenshot ကို Gallery မှာ သိမ်းမည်</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal" id="reminderHealthModal">
+  <div class="modal-content" style="max-width:520px; max-height:90vh; overflow-y:auto;">
+    <h3 style="margin-bottom:10px; color:var(--primary);">🔔 Reminder စစ်ဆေးမှု</h3>
+    <div id="reminderHealthBody" style="font-size:0.84rem;"></div>
+    <button type="button" class="btn" style="width:100%; margin-top:12px; background:var(--muted); color:#fff;" onclick="closeReminderHealth()">ပိတ်မည်</button>
+  </div>
+</div>
+
+<div class="modal" id="settingsModal">
+  <div class="modal-content">
+    <h3 style="margin-bottom:14px; color:var(--primary);">⚙️ ဆက်တင်များ</h3>
+
+    <div class="settings-row">
+      <label data-i18n="lblDarkMode">🌙 အမှောင်မုဒ် (Dark Mode)</label>
+      <label class="toggle">
+        <input type="checkbox" id="darkToggle" onchange="toggleDarkMode()" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <label data-i18n="lblRedMode">🔴 ညသန်းခေါင် အနီရောင်အလင်းမုဒ် (Red-Light Mode)</label>
+      <label class="toggle">
+        <input type="checkbox" id="redNightToggle" onchange="toggleRedNightMode()" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <label data-i18n="lblAutoNight">🌙 ည ၁၀:၀၀ နောက်ပိုင်း Auto Dark Mode</label>
+      <label class="toggle">
+        <input type="checkbox" id="autoNightModeToggle" onchange="toggleAutoNightSetting()" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="settings-row">
+      <label>🏮 ညသန်းခေါင် နို့တိုက်မီးအိမ် (Night Nursing Lamp)</label>
+      <button type="button" class="btn-sm" style="background:#d97706; color:white; font-weight:700;" onclick="closeSettings(); toggleNursingLamp();">🏮 မီးအိမ်ဖွင့်မည်</button>
+    </div>
+
+    <div style="margin-top:10px; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:10px;">
+      
+
+    <div class="settings-row">
+      <label>🔔 Reminder / သတိပေးချက် စစ်ဆေးမှု</label>
+      <button type="button" class="btn-sm" style="background:#0284c7; color:white; font-weight:700;" onclick="openReminderHealth()">စစ်ဆေးမည်</button>
+    </div>
+
+    <div class="settings-row">
+      <label data-i18n="lblFontSize">🔠 စာလုံးအရွယ်အစား (Font Size)</label>
+      <div class="unit-toggle">
+        <button id="fontNormalBtn" class="active" onclick="setAppFontSize('normal')">ပုံမှန်</button>
+        <button id="fontLargeBtn" onclick="setAppFontSize('large')">အကြီး</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <label data-i18n="lblLanguage">🌐 ဘာသာစကား (Language)</label>
+      <div class="unit-toggle">
+        <button id="langMyBtn" class="active" onclick="setAppLanguage('my')">မြန်မာ</button>
+        <button id="langEnBtn" onclick="setAppLanguage('en')">English</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <label>🔔 Android ဖုန်း အသံမြည် သတိပေးချက်</label>
+      <button class="btn-sm" style="background:var(--success);" onclick="requestNativeNotificationPerm()">ဖွင့်မည် / စမ်းသပ်မည်</button>
+    </div>
+
+    <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <label>🎵 သတိပေးချက် အသံ (Notification Tone)</label>
+        <button type="button" class="btn-sm" style="background:var(--secondary); color:white;" onclick="previewNotificationSound()">▶️ စမ်းနားထောင်</button>
+      </div>
+      <select id="settingsToneSelect" class="form-control" onchange="setNotificationSoundPref(this.value)">
+        <option value="lullaby">🎵 ချော့သိပ်သံစဉ် (Gentle Lullaby)</option>
+        <option value="chime">✨ ကြည်လင်ခေါင်းလောင်းသံ (Soft Chime)</option>
+        <option value="bell">🔔 နှိုးစက်ခေါင်းလောင်းသံ (Clear Bell)</option>
+        <option value="marimba">🎶 မာရင်ဘာ ဂီတသံ (Sweet Marimba)</option>
+        <option value="custom">📂 ကိုယ်ပိုင် အသံဖိုင် ရွေးမည် (Custom Audio)</option>
+        <option value="silent">🔇 အသံပိတ် / တုန်ခါမှုသာ (Silent / Vibrate)</option>
+      </select>
+      <div id="settingsCustomToneRow" style="display:none; align-items:center; gap:6px;">
+        <button type="button" class="btn-sm btn-outline" style="flex:1;" onclick="document.getElementById('customToneFileInput').click()">📁 ဖုန်းထဲမှ အသံဖိုင် ရွေးမည်</button>
+        <span id="settingsCustomToneName" style="font-size:0.74rem; color:var(--primary); font-weight:600;"></span>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <label>🔒 ဂဏန်း ၄ လုံး PIN Lock</label>
+      <button class="btn-sm" style="background:var(--primary);" id="pinSettingBtn" onclick="configurePinLock()">ဖွင့်မည်</button>
+    </div>
+
+    <div class="settings-row">
+      <label>ကိုယ်အလေးချိန် ယူနစ်</label>
+      <div class="unit-toggle">
+        <button id="unitKg" class="active" onclick="setWeightUnit('kg')">kg</button>
+        <button id="unitLb" onclick="setWeightUnit('lb')">lb</button>
+      </div>
+    </div>
+
+    <div class="settings-row">
+      <label>အရပ် ယူနစ်</label>
+      <div class="unit-toggle">
+        <button id="unitCm" class="active" onclick="setLengthUnit('cm')">cm</button>
+        <button id="unitIn" onclick="setLengthUnit('in')">in</button>
+      </div>
+    </div>
+
+    <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:6px; background:var(--bg); padding:10px; border-radius:10px; border:1px solid var(--border);">
+      <label style="font-weight:700; color:var(--primary);">👨‍👩‍👧 မိသားစု ကျန်းမာရေးအချက်အလက် (Family Health)</label>
+      <div class="grid-2">
+        <div class="form-group" style="margin-bottom:4px;">
+          <label style="font-size:0.78rem;">ဖခင် သွေးအမျိုးအစား</label>
+          <select id="famFatherBlood" class="form-control" onchange="saveFamilyHealthInfo()">
+            <option value="မသိရသေး">မသိရသေး</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:4px;">
+          <label style="font-size:0.78rem;">မိခင် သွေးအမျိုးအစား</label>
+          <select id="famMotherBlood" class="form-control" onchange="saveFamilyHealthInfo()">
+            <option value="မသိရသေး">မသိရသေး</option>
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label style="font-size:0.78rem;">မိသားစု ဆေးမတည့်မှု သမိုင်း</label>
+        <input type="text" id="famDrugAllergy" class="form-control" placeholder="ဥပမာ - Penicillin / မရှိပါ" onchange="saveFamilyHealthInfo()" />
+      </div>
+    </div>
+
+    <div class="settings-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+      <label>💾 Backup (ဖုန်းထဲ Downloads ဖိုင်)</label>
+      <div style="font-size:0.78rem; color:var(--muted);" id="lastBackupStatusText"></div>
+      <button class="btn" onclick="saveBackupToDownloads()">📥 Backup ဖိုင် Downloads ထဲ သိမ်းမည်</button>
+      <button class="btn btn-secondary" onclick="document.getElementById('backupRestoreInput').click()">📂 Backup ဖိုင်မှ ပြန်သွင်းမည်</button>
+      <input type="file" id="backupRestoreInput" accept=".json,application/json,text/plain" style="display:none;" onchange="restoreBackupFile(event)" />
+      <label style="display:flex; align-items:center; gap:8px; font-size:0.8rem; cursor:pointer;">
+        <input type="checkbox" id="autoBackupToggle" onchange="toggleAutoBackup()" style="width:18px; height:18px;" />
+        ၇ ရက်တစ်ကြိမ် အလိုအလျောက် Backup သိမ်းမည် (App ဖွင့်ချိန်)
+      </label>
+      <div id="snapshotBox"></div>
+      <div style="font-size:0.74rem; color:var(--muted);">ဖိုင်များကို Files → Download → BabyCare ဖိုဒါထဲ တွေ့နိုင်ပါသည်။ ဖုန်းပြောင်းရင် ဒီဖိုင်ကို ကူးယူပြီး "ပြန်သွင်းမည်" ကိုနှိပ်ပါ။</div>
+    </div>
+
+    <button class="btn btn-outline" style="margin-top:10px;" onclick="loadSampleDemoData()">🧪 နမူနာဒေတာ ထည့်စမ်းကြည့်မည် (Load Demo Data)</button>
+    <button class="btn btn-secondary" style="margin-top:8px;" onclick="closeSettings()" data-i18n="btnClose">ပိတ်မည်</button>
+  </div>
+</div>
+
+
+<script src="js/modules-v18.js"></script>
+<script src="js/modules-v18.2.js"></script>
+<script src="js/modules-v18.3.js"></script>
+<script src="js/extras-v19.4.5.js"></script>
+<script src="js/app-01-data-store-pin.js"></script>
+<script src="js/app-02-native-init.js"></script>
+<script src="js/app-03-child-daily.js"></script>
+<script src="js/app-04-health-growth-reports.js"></script>
+<script src="js/app-05-settings-i18n-qr.js"></script>
+<script src="js/app-06-v11-v16-features.js"></script>
+<script src="js/app-07-v17-plus-boot.js"></script>
+
+<!-- Warm Night Nursing Lamp Overlay (v19.4.5) -->
+<div id="nursingLampOverlay" style="display:none; position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at center, #ffedd5 0%, #fed7aa 45%, #7c2d12 100%); flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; transition:opacity 0.3s;">
+  <div style="font-size:3rem; margin-bottom:10px;">🏮</div>
+  <h2 style="color:#431407; margin-bottom:6px;">ညသန်းခေါင် နို့တိုက်မီးအိမ် (Night Nursing Lamp)</h2>
+  <p style="color:#7c2d12; font-size:0.86rem; max-width:320px; margin-bottom:18px;">ကလေးမျက်လုံးမစူးစေရန် နွေးထွေးသော အလင်းဖျော့ဖျော့ ထွန်းပေးထားပါသည်။ အလင်းအမှောင်ကို အောက်ပါဘားဖြင့် ညှိနိုင်ပါသည်။</p>
+  <input type="range" id="lampBrightnessRange" min="25" max="100" value="80" oninput="adjustLampBrightness(this.value)" style="width:240px; margin-bottom:20px;" />
+  <button type="button" onclick="toggleNursingLamp()" style="background:#431407; color:#ffedd5; border:none; padding:12px 26px; border-radius:999px; font-weight:700; font-size:0.92rem; cursor:pointer;">မီးအိမ် ပိတ်မည် (Close Lamp)</button>
+</div>
+</body>
+</html>

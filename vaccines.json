@@ -1,0 +1,50 @@
+[
+  {
+    "id": "v_birth",
+    "ageMonths": 0,
+    "ageLabel": "မွေးကင်းစ (၂၄ နာရီအတွင်း)",
+    "name": "BCG (တီဘီ) + HepB (အသည်းရောင်ဘီ မွေးစ)"
+  },
+  {
+    "id": "v_2m",
+    "ageMonths": 2,
+    "ageLabel": "အသက် ၂ လ",
+    "name": "Penta-1 (DTP-Hib-HepB) + OPV-1 + PCV-1 + Rota-1"
+  },
+  {
+    "id": "v_4m",
+    "ageMonths": 4,
+    "ageLabel": "အသက် ၄ လ",
+    "name": "Penta-2 + OPV-2 + PCV-2 + Rota-2 + IPV-1"
+  },
+  {
+    "id": "v_6m",
+    "ageMonths": 6,
+    "ageLabel": "အသက် ၆ လ",
+    "name": "Penta-3 + OPV-3 + PCV-3 + Rota-3 (အပို) + Influenza-1 (ရာသီတုပ်ကွေး)"
+  },
+  {
+    "id": "v_7m",
+    "ageMonths": 7,
+    "ageLabel": "အသက် ၇ လ (အပိုဆေး)",
+    "name": "Influenza-2 (ရာသီတုပ်ကွေး ဒုတိယအကြိမ် - ပုဂ္ဂလိကဆေးခန်း)"
+  },
+  {
+    "id": "v_9m",
+    "ageMonths": 9,
+    "ageLabel": "အသက် ၉ လ",
+    "name": "MR-1 (ဝက်သက်-ဂျိုက်သိုး) + JE (ဂျပန်ဦးနှောက်ရောင်)"
+  },
+  {
+    "id": "v_12m",
+    "ageMonths": 12,
+    "ageLabel": "အသက် ၁ နှစ် (၁၂ လ - အပိုဆေး)",
+    "name": "Varicella-1 (ရေကျောက်) + Hepatitis A-1 (အသည်းရောင်အေ)"
+  },
+  {
+    "id": "v_18m",
+    "ageMonths": 18,
+    "ageLabel": "အသက် ၁ နှစ်ခွဲ (၁၈ လ)",
+    "name": "MR-2 + Penta/DPT Booster + Hepatitis A-2 (အပိုဆေး)"
+  }
+]

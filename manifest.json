@@ -1,0 +1,31 @@
+{
+  "name": "ရင်သွေးမှတ်တမ်း | Smart Predictive Bilingual BabyCare App (v19.4.5)",
+  "short_name": "ရင်သွေးမှတ်တမ်း",
+  "description": "အဖေ၊ အမေနှင့် ကလေး ပြုစုစောင့်ရှောက်ရေး မြန်မာ/English အော့ဖ်လိုင်း Super-App (v19.4.5)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7d6c4",
+  "theme_color": "#0e7490",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/ic_launcher_foreground.png",
+      "sizes": "432x432",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
