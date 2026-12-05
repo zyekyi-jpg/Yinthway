@@ -288,15 +288,17 @@ function drawMilestoneCardCanvas() {
     ctx.fillStyle = '#0369a1';
     ctx.font = 'bold 20px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('👶 ဓာတ်ပုံရွေးပါ', px + pSize / 2, py + pSize / 2);
+    const isEnCanvas = typeof store !== 'undefined' && store.settings?.lang === 'en';
+    ctx.fillText(isEnCanvas ? '👶 Choose Photo' : '👶 ဓာတ်ပုံရွေးပါ', px + pSize / 2, py + pSize / 2);
   }
 
   // Right Side Text Details
+  const isEnCanvas = typeof store !== 'undefined' && store.settings?.lang === 'en';
   ctx.textAlign = 'left';
   const tx = 295;
-  const titleTxt = document.getElementById('mcTitle')?.value.trim() || 'လပြည့် အမှတ်တရ';
-  const noteTxt = document.getElementById('mcNote')?.value.trim() || 'ကျန်းမာပျော်ရွှင်စွာ ကြီးပြင်းလာပါပြီ';
-  const cName = child ? child.name : 'ရင်သွေးလေး';
+  const titleTxt = document.getElementById('mcTitle')?.value.trim() || (isEnCanvas ? 'Monthly Milestone' : 'လပြည့် အမှတ်တရ');
+  const noteTxt = document.getElementById('mcNote')?.value.trim() || (isEnCanvas ? 'Growing up healthy and happy!' : 'ကျန်းမာပျော်ရွှင်စွာ ကြီးပြင်းလာပါပြီ');
+  const cName = child ? child.name : (isEnCanvas ? 'Little One' : 'ရင်သွေးလေး');
   const latestW = (child?.growthLogs || []).filter(g => g.weight != null).slice(-1)[0];
   const latestH = (child?.growthLogs || []).filter(g => g.height != null).slice(-1)[0];
 
