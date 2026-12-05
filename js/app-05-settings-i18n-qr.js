@@ -1245,7 +1245,6 @@ const MY_TO_EN_PHRASES = {
   'ကိုယ်အလေးချိန် ယူနစ်': 'Weight Unit',
   'အရပ် ယူနစ်': 'Length / Height Unit',
   '🌐 ဘာသာစကား (Language)': '🌐 Language',
-  'မြန်မာ': 'Myanmar (မြန်မာ)',
   'စိုပြေ ပုဂ္ဂလိက ဆေးရုံ': 'So Pyay Private Hospital',
   'ဒေါက်တာ ခင်ဆုမြတ်ဝင်း': 'Dr. Khin Hsu Myat Win',
   '👨‍👩‍👧 မိသားစု ကျန်းမာရေးအချက်အလက် (Family Health)': '👨‍👩‍👧 Family Health Profile',
@@ -1747,6 +1746,13 @@ const MY_TO_EN_PHRASES = {
   'တစ်ယောက်တည်း လမ်းကောင်းကောင်းလျှောက်နိုင်ခြင်း၊ စကားလုံး ၅–၁၀ လုံးခန့် ပြောနိုင်ခြင်း': 'Walks independently and says around 5–10 words',
   'ပြေးနိုင်ခြင်း၊ ဘောလုံးကန်နိုင်ခြင်း၊ စကားလုံး ၂ လုံးတွဲ (ဥပမာ - ရေသောက်မယ်) ပြောနိုင်ခြင်း': 'Runs, kicks a ball, and combines 2-word phrases (e.g., "drink water")'
 ,
+  // === V5.1 Infinite-Loop Fix & Immunization/Milestone Preview Translations ===
+  '+ ကလေး ခလုတ်မှ မွေးသက္ကရာဇ် ထည့်သွင်းလိုက်သည်နှင့် မြန်မာနိုင်ငံ ကျန်းမာရေးဝန်ကြီးဌာန စံနှုန်းအတိုင်း ကာကွယ်ဆေးထိုးရမည့် ရက်စွဲများ အလိုအလျောက် ပေါ်လာပါမည်။': 'Once you add your child’s birth date via the + Child button, the recommended vaccination dates per the Ministry of Health schedule will appear automatically.',
+  'လပြည့် အမှတ်တရ': 'Monthly Milestone',
+  'ရင်သွေးလေး': 'Little One',
+  'ဓာတ်ပုံရွေးပါ': 'Choose Photo',
+  'ကျန်းမာပျော်ရွှင်စွာ ကြီးပြင်းလာပါပြီ': 'Growing up healthy and happy!',
+
   // === V5 Complete Pediatric Guide, Milestones & Exact-Match Fixes ===
   '၂ လ': '2 Mos',
   '၄ လ': '4 Mos',
@@ -1766,7 +1772,6 @@ const MY_TO_EN_PHRASES = {
   'ရင်သွေးမှတ်တမ်း | Pregnancy & BabyCare Super-App (v19.4.5-V5)': 'BabyCare Tracker | Pregnancy & BabyCare Super-App (v19.4.5-V5)',
   '🥄 နို့မှုန့် 3 ဇွန်း တိတိ ခပ်ထည့်ပါ (ရေ 90 ml အတွက်)': '🥄 Add 3 level scoop(s) of formula (for 90 ml water)',
   '🕒 နေ့စဉ် မှတ်တမ်းအားလုံး (': '🕒 All Daily Logs (',
-  'မြန်မာ': 'Myanmar (မြန်မာ)',
   'မွေးကင်းစ (၁–၄ ပတ်သား) ပြုစုမှု': 'Newborn Care (Weeks 1–4)',
   'ကလေးမျက်နှာနှင့် ၈–၁၂ လက်မအကွာမှ မေမေ/ဖေဖေ မျက်နှာပြပြီး ညင်သာစွာ စကားပြောပေးပါ။': 'Hold your face 8–12 inches from baby’s face and speak gently to build eye contact and bonding.',
   'ချက်ကြိုးခြောက်သည်အထိ သန့်ရှင်းခြောက်သွေ့အောင်ထားပါ။ တစ်နေ့ ဆီး ၆ ကြိမ်အထက် သွား/မသွား စစ်ဆေးပါ။': 'Keep the umbilical cord stump clean and dry until it falls off. Check for 6+ wet diapers daily.',
